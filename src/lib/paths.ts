@@ -20,6 +20,10 @@ export const paths = {
   threadNavigator: () => '/components/thread-navigator',
   /** Several agents at work, as a rolling three-row window. */
   agentFeed: () => '/components/agent-feed',
+  /** A lead that routes each request to the agent whose skill matches, around a ring of Bloubs. */
+  agentTeam: () => '/components/agent-team',
+  /** A document the agent writes as you watch: outline, source and a real download. */
+  liveArtifact: () => '/components/live-artifact',
   /** Our animated agent avatar in four characters: default, cat, dog and flower. */
   bloub: () => '/components/bloub',
   /** The streaming Markdown renderer, with tables. */
@@ -34,6 +38,8 @@ export const paths = {
   playground: () => '/playground',
   /** Bare template, no site chrome: what the preview iframes load. */
   templatePreview: (slug: string) => `/preview/${slug}`,
+  /** Agent Team filling the window, one view at a time (orbit, board, lanes, tiles, dock). */
+  agentTeamPreview: (variant = 'orbit') => `/preview/agent-team/${variant}`,
   /** Bare playground chat thread: what the playground's tablet and mobile frames load. */
   composerPreview: (variant: string) => `/preview/composer/${variant}`,
 };

@@ -39,7 +39,9 @@ export function ShowcaseSection({ id, title, text, cards }: { id: string; title:
         <span className="text-body-medium text-text-tertiary">{cards.length}</span>
         <span className="hidden text-body-regular text-text-tertiary sm:inline">{text}</span>
       </div>
-      <div className="grid w-full grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-[repeat(3,304px)]">
+      {/* auto-fit, not fixed columns: most sections hold one or two cards, and fixed tracks left the right of the
+       * page empty. The tracks a section doesn't fill collapse, so its cards share the full width. */}
+      <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-x-5 gap-y-3 sm:gap-5">
         {cards.map((c) => (
           <ShowcaseCard key={c.name} {...c} />
         ))}

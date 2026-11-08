@@ -35,6 +35,7 @@ const page = {
   template: () => import('@/routes/template-page'),
   preview: () => import('@/routes/template-preview'),
   composerPreview: () => import('@/routes/composer-preview'),
+  agentTeamPreview: () => import('@/routes/agent-team-preview'),
   composers: () => import('@/routes/composers-page'),
   orbs: () => import('@/routes/orbs-page'),
   modelPicker: () => import('@/routes/model-picker-page'),
@@ -44,6 +45,8 @@ const page = {
   threadNavigator: () => import('@/routes/thread-navigator-page'),
   markdown: () => import('@/routes/markdown-page'),
   agentFeed: () => import('@/routes/agent-feed-page'),
+  agentTeam: () => import('@/routes/agent-team-page'),
+  liveArtifact: () => import('@/routes/live-artifact-page'),
   bloub: () => import('@/routes/bloub-page'),
   collections: () => import('@/routes/collections-page'),
   prompts: () => import('@/routes/prompts-page'),
@@ -58,7 +61,7 @@ const promptIn = (from: 'gallery' | 'demo' | 'template') => async () => {
 export function prefetchRoutes() {
   if (window.self !== window.top || window.location.pathname.includes('/preview/')) return;
   const run = () => {
-    for (const load of [page.landing, page.gallery, page.templates, page.docs, page.components, page.composers, page.orbs, page.modelPicker, page.agentLimits, page.threadNavigator, page.markdown, page.agentFeed, page.bloub, page.collections, page.prompts, page.playground, page.demo, page.template, page.prompt]) void load();
+    for (const load of [page.landing, page.gallery, page.templates, page.docs, page.components, page.composers, page.orbs, page.modelPicker, page.agentLimits, page.threadNavigator, page.markdown, page.agentFeed, page.agentTeam, page.liveArtifact, page.bloub, page.collections, page.prompts, page.playground, page.demo, page.template, page.prompt]) void load();
   };
   if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 3000 });
   else setTimeout(run, 1500);
@@ -82,6 +85,8 @@ export function prefetchRoutes() {
  * /components/thread-navigator   rail of user turns, with a preview, for a long thread
  * /components/markdown           the streaming Markdown renderer, tables included
  * /components/agent-feed         several agents at work, a rolling three-row window
+ * /components/agent-team         a lead routing requests to its agents, a ring of Bloubs and a roster
+ * /components/live-artifact      a document streamed onto a sheet, with outline, source and download
  * /components/bloub              our animated agent avatar: default, cat, dog and flower
  * /components/composers         the eleven composers, each in a live thread (#pill … #command, #compare)
  * /components/thinking-orbs     thinking-orb loaders: nine-state showcase and a playground
@@ -90,6 +95,7 @@ export function prefetchRoutes() {
  * /playground                    every piece together, the combination in the URL (?composer= &thinking= &response=…)
  * /preview/:slug                  bare template, no site chrome (what the iframes load)
  * /preview/composer/:variant      bare playground chat thread (the playground's tablet and mobile frames)
+ * /preview/agent-team/:variant    Agent Team live preview, filling the window (orbit, board, lanes, tiles, dock)
  * *                               404
  *
  * Every page from /responses to /components/* sits in the docs layout (BoardUI-style sidebar, no navbar); the landing
@@ -142,6 +148,8 @@ export const router = createBrowserRouter(
         { path: '/components/thread-navigator', lazy: async () => ({ Component: (await page.threadNavigator()).ThreadNavigatorPage }) },
         { path: '/components/markdown', lazy: async () => ({ Component: (await page.markdown()).MarkdownPage }) },
         { path: '/components/agent-feed', lazy: async () => ({ Component: (await page.agentFeed()).AgentFeedPage }) },
+        { path: '/components/agent-team', lazy: async () => ({ Component: (await page.agentTeam()).AgentTeamPage }) },
+        { path: '/components/live-artifact', lazy: async () => ({ Component: (await page.liveArtifact()).LiveArtifactPage }) },
         { path: '/components/bloub', lazy: async () => ({ Component: (await page.bloub()).BloubPage }) },
         { path: '/components/composers', lazy: async () => ({ Component: (await page.composers()).ComposersPage }) },
         { path: '/components/thinking-orbs', lazy: async () => ({ Component: (await page.orbs()).OrbsPage }) },
@@ -157,6 +165,7 @@ export const router = createBrowserRouter(
     // Outside the root layout: no navbar inside the preview iframes.
     { path: '/preview/:slug', lazy: async () => ({ Component: (await page.preview()).TemplatePreview }), errorElement: <RouteError /> },
     { path: '/preview/composer/:variant', lazy: async () => ({ Component: (await page.composerPreview()).ComposerPreview }), errorElement: <RouteError /> },
+    { path: '/preview/agent-team/:variant', lazy: async () => ({ Component: (await page.agentTeamPreview()).AgentTeamPreview }), errorElement: <RouteError /> },
     ...devRoutes,
   ],
   { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' },

@@ -117,7 +117,7 @@ export const DemoCard = memo(function DemoCard({ demo, compact, library }: { dem
       className="isolate flex min-w-0 scroll-mt-28 flex-col overflow-hidden rounded-3xl border border-border-component-detail-container bg-background-secondary-default [contain-intrinsic-size:auto_480px] [content-visibility:auto]"
     >
       {/* flex-1: tiles in a grid row share the tallest one's height, the stage takes the slack so captions line up. */}
-      <div className="flex flex-1 bg-background-full">
+      <div className="sui-flat flex flex-1">
         <DemoStage ref={stage} demo={demo} frame={false} />
       </div>
       <div className="flex items-start gap-3 border-t border-border-component-detail-container px-4 pt-3 pb-3.5">

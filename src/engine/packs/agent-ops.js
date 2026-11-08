@@ -180,30 +180,47 @@ export default function pack(h) {
 .aop-toggle .aop-ic { width:12px; height:12px; transition:transform .3s var(--aop-ease); }
 .aop-toggle[aria-expanded=true] .aop-ic { transform:rotate(180deg); }
 
-/* Agent Handoff */
-.aop-crew { display:flex; align-items:flex-start; }
-.aop-agent { flex:none; width:76px; display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center; }
-.aop-agent-name { font-size:12px; font-weight:500; }
-.aop-agent-state { font-size:11px; color:var(--aop-muted); }
-.aop-crew-line { position:relative; flex:1; height:2px; margin-top:17px; overflow:hidden; border-radius:2px; background:var(--color-background-tertiary-default); }
-.aop-crew-line > i { position:absolute; top:0; left:0; width:30%; height:100%; border-radius:inherit; background:var(--color-accent-500); transform:translateX(-100%); animation:aop-travel .8s var(--aop-ease) both; }
-.aop-crew-line > i.is-back { animation-name:aop-travel-back; }
-@keyframes aop-travel { from { transform:translateX(-100%) } to { transform:translateX(340%) } }
-@keyframes aop-travel-back { from { transform:translateX(340%) } to { transform:translateX(-100%) } }
-.aop-avatar { position:relative; flex:none; display:grid; place-items:center; width:36px; height:36px; border-radius:12px; border:1px solid var(--color-border-button-default); font-size:12px; font-weight:600;
-  background:var(--color-background-secondary-default); color:var(--aop-muted); transition:background-color .3s var(--aop-ease), color .3s var(--aop-ease), border-color .3s var(--aop-ease); }
-.aop-agent[data-state=active] .aop-avatar { background:var(--color-text-primary); border-color:var(--color-text-primary); color:var(--color-background-primary-default); }
-.aop-agent[data-state=active] .aop-avatar::after { content:""; position:absolute; inset:-5px; border-radius:15px; border:2px solid var(--color-accent-500); animation:aop-ping 1.6s var(--aop-ease) infinite; }
-.aop-agent[data-state=done] .aop-avatar { color:var(--color-text-primary); }
+/* Agent Handoff: three stations on one track, and the work itself (notes, then a draft) travelling along it as a
+ * card. The track fills up to whoever holds it, so the Reviewer's send-back reads as the fill pulling back. */
+.aop-relay { position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding-bottom:36px; }
+.aop-relay-track { position:absolute; left:16.667%; right:16.667%; top:21px; height:2px; border-radius:2px; background:var(--color-border-button-default); }
+.aop-relay-fill { position:absolute; inset:0 auto 0 0; width:0; border-radius:inherit; background:var(--color-text-primary); transition:width .7s var(--aop-ease); }
+.aop-station { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; text-align:center; }
+.aop-mark { position:relative; flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; border:1px solid var(--color-border-button-default);
+  background:var(--color-background-primary-default); color:var(--aop-muted); transition:background-color .3s var(--aop-ease), color .3s var(--aop-ease), border-color .3s var(--aop-ease); }
+.aop-mark .aop-ic { width:18px; height:18px; }
+.aop-mark-ok { position:absolute; right:-3px; bottom:-3px; display:grid; place-items:center; width:16px; height:16px; border-radius:50%; border:2px solid var(--color-background-primary-default);
+  background:var(--color-text-primary); color:var(--color-background-primary-default); opacity:0; transform:scale(.5); transition:opacity .25s var(--aop-ease), transform .3s var(--aop-ease); }
+.aop-mark-ok .aop-ic { width:9px; height:9px; stroke-width:3; }
+.aop-station[data-state=active] .aop-mark { background:var(--color-text-primary); border-color:var(--color-text-primary); color:var(--color-background-primary-default); }
+.aop-station[data-state=active] .aop-mark::after { content:""; position:absolute; inset:-5px; border-radius:50%; border:2px solid var(--color-accent-500); animation:aop-ping 1.6s var(--aop-ease) infinite; }
+.aop-station[data-state=done] .aop-mark { color:var(--color-text-primary); }
+.aop-station[data-state=done] .aop-mark-ok { opacity:1; transform:none; }
 @keyframes aop-ping { from { opacity:.9; transform:scale(.92) } to { opacity:0; transform:scale(1.2) } }
-.aop-feed { height:212px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:10px; padding:2px 2px 2px 0; }
-.aop-msg { display:flex; align-items:flex-start; gap:10px; animation:aop-in .42s var(--aop-ease) both; }
-.aop-msg .aop-avatar { width:26px; height:26px; border-radius:9px; font-size:10.5px; }
-.aop-msg-main { min-width:0; flex:1; }
-.aop-msg-who { font-size:12px; font-weight:500; }
-.aop-handoff { align-self:center; display:inline-flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 6px; max-width:100%; padding:4px 10px; border-radius:999px;
-  border:1px dashed var(--color-border-button-hover); font-size:11.5px; color:var(--aop-muted); text-align:center; animation:aop-in .42s var(--aop-ease) both; }
-.aop-handoff b { font-weight:500; color:var(--color-text-primary); }
+.aop-station-name { font-size:12px; font-weight:500; line-height:1.2; }
+.aop-station-state { font-size:11px; line-height:1.2; color:var(--aop-muted); }
+.aop-baton { position:absolute; bottom:0; left:16.667%; display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 9px 0 7px; border-radius:7px;
+  border:1px solid var(--color-border-button-default); background:var(--color-background-secondary-default); box-shadow:var(--shadow-xs); font-size:11.5px; font-weight:500; white-space:nowrap;
+  transform:translateX(-50%); opacity:0; transition:left .7s var(--aop-ease), opacity .3s var(--aop-ease); }
+.aop-baton.is-on { opacity:1; }
+.aop-baton .aop-ic { width:13px; height:13px; color:var(--aop-muted); }
+.aop-baton[data-tone=back] .aop-ic { color:var(--color-status-orange-text); }
+.aop-baton[data-tone=ok] .aop-ic { color:var(--color-text-primary); }
+/* The log: one thread under a hairline. Once it scrolls, what leaves the top fades instead of being cut by the edge. */
+.aop-feed { height:208px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; display:flex; flex-direction:column; gap:12px; padding:14px 2px 4px 0;
+  border-top:1px solid var(--color-border-button-default); }
+.aop-feed.is-scrolled { -webkit-mask-image:linear-gradient(to bottom, transparent, #000 36px); mask-image:linear-gradient(to bottom, transparent, #000 36px); }
+.aop-feed::-webkit-scrollbar { display:none; }
+.aop-msg { display:grid; grid-template-columns:24px minmax(0,1fr); gap:10px; animation:aop-in .42s var(--aop-ease) both; }
+.aop-msg .aop-mark { width:24px; height:24px; color:var(--color-text-primary); }
+.aop-msg .aop-mark .aop-ic { width:12px; height:12px; }
+.aop-msg-who { font-size:12px; color:var(--aop-muted); }
+.aop-msg p { overflow-wrap:anywhere; }
+.aop-pass { display:flex; align-items:center; gap:7px; padding-left:34px; font-size:11.5px; color:var(--aop-muted); animation:aop-in .42s var(--aop-ease) both; }
+.aop-pass .aop-ic { width:12px; height:12px; }
+.aop-pass b { font-weight:500; color:var(--color-text-primary); }
+.aop-pass[data-tone=back] .aop-ic { color:var(--color-status-orange-text); }
+@container (max-width:380px) { .aop-mark { width:38px; height:38px; } .aop-relay-track { top:18px; } }
 
 /* Context Budget Meter */
 .aop-meter-top { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 6px; }
@@ -259,6 +276,9 @@ export default function pack(h) {
     terminal: '<path d="M4 5h16v14H4z"/><path d="M7.5 9.5l3 2.5-3 2.5M12.5 15h4"/>',
     diff: '<path d="M8 4.5v7M4.5 8h7M13 17.5h7"/><path d="M4 20L20 4"/>',
     list: '<path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>',
+    pen: '<path d="M4.5 19.5l1-4.5L16 4.5l3.5 3.5L9 18.5z"/><path d="M13.5 7l3.5 3.5"/>',
+    doc: '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 12.5h5M10 16h5"/>',
     users: '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><path d="M15.5 6.2a3 3 0 0 1 0 5.6M17.5 14.6c1.6.6 2.7 2.2 3 4.4"/>',
     gauge: '<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>',
   };
@@ -495,16 +515,18 @@ export default function pack(h) {
   ];
 
   /* -------------------------------------------------------- Agent Handoff */
-  const AOP_CREW = [{ name: 'Researcher', mark: 'Re' }, { name: 'Writer', mark: 'Wr' }, { name: 'Reviewer', mark: 'Rv' }];
+  // Each agent is drawn by what it does (search, pen, review seal), not by two letters of its name.
+  const AOP_CREW = [{ name: 'Researcher', icon: 'search' }, { name: 'Writer', icon: 'pen' }, { name: 'Reviewer', icon: 'shield' }];
+  // A handoff names what travels (`card`) and why (`text`); `back` marks the draft going back for a change.
   const AOP_TURNS = [
     { by: 0, text: 'Pulled the 6 merged PRs behind offline mode. Three change what users see, and #812 notes that large attachments only sync online.' },
-    { from: 0, to: 1, text: '3 user-facing changes, 1 known limit' },
+    { from: 0, to: 1, card: 'Notes', text: '3 user-facing changes, 1 known limit' },
     { by: 1, text: 'Offline mode is here: edits you make without a connection are saved on your device and sync as soon as you are back online.' },
-    { from: 1, to: 2, text: 'Draft, 1 paragraph' },
+    { from: 1, to: 2, card: 'Draft 1', text: 'one paragraph' },
     { by: 2, text: 'One change: say that attachments over 20 MB wait for a connection.' },
-    { from: 2, to: 1, text: '1 requested change' },
+    { from: 2, to: 1, card: '1 change', text: 'attachments over 20 MB', back: true },
     { by: 1, text: 'Added: "Attachments over 20 MB upload once you reconnect."' },
-    { from: 1, to: 2, text: 'Revised draft' },
+    { from: 1, to: 2, card: 'Draft 2', text: 'the change is in' },
     { by: 2, text: 'Approved. Ready to publish.' },
   ];
 
@@ -785,23 +807,32 @@ export default function pack(h) {
       } },
 
     { group: G, title: 'Agent Handoff', kind: 'scene',
-      desc: 'A Researcher, a Writer and a Reviewer pass one task along: the active agent pulses, each handoff travels down the line with a short note, and a requested change sends the draft back once before approval.',
+      desc: 'A Researcher, a Writer and a Reviewer pass one release note along a track: the active agent pulses, the work itself (notes, then each draft) slides to whoever holds it, and a requested change sends the draft back once before approval.',
       async run(root, t) {
         const f = aopFrame(root, { icon: 'users', title: 'Release note for offline mode', sub: '3 agents, one task' });
-        const crew = mk('div', 'aop-crew'); crew.setAttribute('aria-label', 'Agents');
-        crew.innerHTML = AOP_CREW.map((a, i) => `${i ? '<span class="aop-crew-line" aria-hidden="true"></span>' : ''}<div class="aop-agent" data-state="waiting"><span class="aop-avatar" aria-hidden="true">${a.mark}</span><span class="aop-agent-name">${a.name}</span><span class="aop-agent-state">Waiting</span></div>`).join('');
+        const relay = mk('div', 'aop-relay'); relay.setAttribute('aria-label', 'Agents');
+        relay.innerHTML = '<span class="aop-relay-track" aria-hidden="true"><span class="aop-relay-fill"></span></span>'
+          + AOP_CREW.map((a) => `<div class="aop-station" data-state="waiting"><span class="aop-mark" aria-hidden="true">${aopIcon(a.icon)}<span class="aop-mark-ok">${aopIcon('check')}</span></span><span class="aop-station-name">${a.name}</span><span class="aop-station-state">Waiting</span></div>`).join('')
+          + `<span class="aop-baton" aria-hidden="true">${aopIcon('doc')}<span></span></span>`;
         const feed = mk('ol', 'aop-feed'); feed.setAttribute('aria-label', 'Conversation between agents');
-        f.body.append(crew, feed);
-        const agents = [...crew.querySelectorAll('.aop-agent')], lines = [...crew.querySelectorAll('.aop-crew-line')];
-        const mark = (i, state, word) => { agents[i].dataset.state = state; $('.aop-agent-state', agents[i]).textContent = word; };
-        const follow = () => { feed.scrollTop = feed.scrollHeight; };
+        f.body.append(relay, feed);
+        const stations = [...relay.querySelectorAll('.aop-station')];
+        const fill = $('.aop-relay-fill', relay), baton = $('.aop-baton', relay);
+        const mark = (i, state, word) => { stations[i].dataset.state = state; $('.aop-station-state', stations[i]).textContent = word; };
+        // The card sits under its holder's station; the track fills up to that station.
+        const hold = (i, label, tone = '') => {
+          baton.style.left = `${16.667 + i * 33.333}%`; baton.dataset.tone = tone; baton.classList.add('is-on');
+          baton.querySelector('.aop-ic').innerHTML = AOP_ICONS[tone === 'back' ? 'retry' : tone === 'ok' ? 'check' : 'doc'];
+          $('span', baton).textContent = label; fill.style.width = `${i * 50}%`;
+        };
+        const follow = () => { feed.scrollTop = feed.scrollHeight; feed.classList.toggle('is-scrolled', feed.scrollTop > 0); };
         await aopWait(t, 400);
         for (const turn of AOP_TURNS) {
           if (turn.by !== undefined) {
             const a = AOP_CREW[turn.by];
             mark(turn.by, 'active', 'Working'); aopPill(f.pill, 'run', `${a.name} is working`);
             const li = mk('li', 'aop-msg');
-            li.innerHTML = `<span class="aop-avatar" aria-hidden="true">${a.mark}</span><div class="aop-msg-main"><div class="aop-msg-who">${a.name}</div><p></p></div>`;
+            li.innerHTML = `<span class="aop-mark" aria-hidden="true">${aopIcon(a.icon)}</span><div><div class="aop-msg-who">${a.name}</div><p></p></div>`;
             feed.append(li); follow();
             const p = $('p', li);
             await aopWait(t, 500);
@@ -809,16 +840,20 @@ export default function pack(h) {
             await aopWait(t, 450);
             continue;
           }
-          const line = lines[Math.min(turn.from, turn.to)];
-          line.replaceChildren(mk('i', turn.to < turn.from ? 'is-back' : ''));
-          mark(turn.from, 'done', turn.from === 0 ? 'Done' : 'Waiting');
-          const li = mk('li', 'aop-handoff');
-          li.innerHTML = `${aopIcon('arrow')}<span><b>${AOP_CREW[turn.from].name}</b> handed off to <b>${AOP_CREW[turn.to].name}</b></span><span></span>`;
-          li.lastChild.textContent = `· ${turn.text}`;
+          const from = AOP_CREW[turn.from].name, to = AOP_CREW[turn.to].name;
+          // A send-back is no sign-off: no check on the Reviewer until it approves.
+          mark(turn.from, turn.back ? 'waiting' : 'done', turn.back ? 'Sent back' : 'Done');
+          mark(turn.to, 'waiting', 'Up next');
+          hold(turn.to, turn.card, turn.back ? 'back' : '');
+          aopPill(f.pill, 'run', turn.back ? `Back to ${to}` : `Passing to ${to}`);
+          const li = mk('li', 'aop-pass'); if (turn.back) li.dataset.tone = 'back';
+          li.innerHTML = `${aopIcon(turn.back ? 'retry' : 'arrow')}<span><b></b> ${turn.back ? 'sent it back to' : 'passed it to'} <b></b>: <span></span></span>`;
+          const [bf, bt] = li.querySelectorAll('b'); bf.textContent = from; bt.textContent = to; li.querySelector('span > span').textContent = turn.text;
           feed.append(li); follow();
           await aopWait(t, 800);
         }
         AOP_CREW.forEach((_, i) => mark(i, 'done', 'Done'));
+        hold(2, 'Approved', 'ok');
         aopPill(f.pill, 'ok', 'Approved');
       } },
 

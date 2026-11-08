@@ -104,6 +104,20 @@ export const AGENT_FEED: PageMeta = {
     'Show several AI agents working at once: searches, visited pages and their messages roll through a three-row window, then fold into Thought for Ns with the full log one click away. React and Tailwind.',
 };
 
+export const AGENT_TEAM: PageMeta = {
+  path: '/components/agent-team',
+  title: 'Agent Team: multi-agent routing UI with a lead agent · Streaming UI',
+  description:
+    'A lead agent routes each request to the agent whose skill matches: the agents circle it, a line marks the hand-off, and a roster lists who is working, idle or offline. React and Tailwind.',
+};
+
+export const LIVE_ARTIFACT: PageMeta = {
+  path: '/components/live-artifact',
+  title: 'Live Artifact: stream an AI-written document with outline and download · Streaming UI',
+  description:
+    'An AI agent writes a document as you watch: Markdown streams onto a sheet, the outline fills in section by section, the source is one tab away and the finished file downloads. React and Tailwind.',
+};
+
 export const MARKDOWN: PageMeta = {
   path: '/components/markdown',
   title: 'Streaming Markdown renderer for AI chat answers · Streaming UI',
@@ -139,7 +153,7 @@ export const PROMPTS: PageMeta = {
     'Every response, template and component comes with a Markdown prompt an agent can follow to rebuild it 1:1: install command, source files, theme tokens and exact timings.',
 };
 
-export const STATIC_PAGES: PageMeta[] = [HOME, COMPONENTS_INDEX, AGENT_LIMITS, THREAD_NAVIGATOR, MARKDOWN, AGENT_FEED, BLOUB, COLLECTIONS, PROMPTS, RESPONSES, TEMPLATES, COMPOSERS, ORBS, MODEL_PICKER, PLAYGROUND, ...LIBRARY_PAGES];
+export const STATIC_PAGES: PageMeta[] = [HOME, COMPONENTS_INDEX, AGENT_LIMITS, THREAD_NAVIGATOR, MARKDOWN, AGENT_FEED, AGENT_TEAM, LIVE_ARTIFACT, BLOUB, COLLECTIONS, PROMPTS, RESPONSES, TEMPLATES, COMPOSERS, ORBS, MODEL_PICKER, PLAYGROUND, ...LIBRARY_PAGES];
 
 export const clip = (text: string, max = 155) => {
   const clean = text.replace(/\s+/g, ' ').trim();

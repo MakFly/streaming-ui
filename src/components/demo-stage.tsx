@@ -13,7 +13,7 @@ const LOOP_PAUSE = 3800;
 const STAGE_PADDING: Record<string, string> = {
   scene: 'min-h-[327px] p-4 sm:p-8',
   lib: 'p-2',
-  chat: 'min-h-[520px] p-2',
+  chat: 'min-h-[520px]',
 };
 
 /**
@@ -31,7 +31,7 @@ export function DemoStage(props: { demo: Demo; ref?: Ref<DemoStageHandle>; class
   if (!Live) return <ScriptStage {...props} />;
   const { ref, frame = true, className } = props;
   const live = <Live ref={ref} bare className={cn('w-full', className)} />;
-  return frame ? <div className="overflow-hidden rounded-3xl border border-border-component-detail-container">{live}</div> : live;
+  return frame ? <div className="sui-flat overflow-hidden rounded-3xl border border-border-component-detail-container">{live}</div> : live;
 }
 
 function ScriptStage({ demo, ref, className, frame = true }: { demo: Demo; ref?: Ref<DemoStageHandle>; className?: string; frame?: boolean }) {
@@ -141,5 +141,5 @@ function ScriptStage({ demo, ref, className, frame = true }: { demo: Demo; ref?:
 
   const stage = <div ref={stageRef} className={cn('sui-stage flex w-full items-center justify-center', STAGE_PADDING[demo.kind ?? 'chat'], className)} />;
   // frame=false: the caller draws its own surface (landing showcase, preview tiles).
-  return frame ? <div className="overflow-hidden rounded-3xl border border-border-component-detail-container">{stage}</div> : stage;
+  return frame ? <div className="sui-flat overflow-hidden rounded-3xl border border-border-component-detail-container">{stage}</div> : stage;
 }

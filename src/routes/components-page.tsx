@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Icon } from '@/components/icon';
 import { ShowcaseSection as Section, type ShowcaseCardProps as Card } from '@/components/docs/showcase';
 import { ThinkingOrb } from '@/components/thinking-orb';
+import { Bloub, POSES } from '@/templates/kit/bloub';
 import { AgentLimitsCard } from '@/templates/kit/agent-limits';
 import { ThreadNavigator } from '@/components/thread-navigator';
 import { ModelPicker, PROVIDERS } from '@/templates/kit/model-picker';
@@ -10,6 +11,7 @@ import { DemoPreview } from '@/components/landing/demo-preview';
 import { demos, libraries } from '@/engine/registry';
 import { useTheme } from '@/providers/theme-provider';
 import { paths } from '@/lib/paths';
+import { cn } from '@/lib/utils';
 import { COMPONENTS_INDEX, applyHead } from '@/seo/routes';
 
 /* `/components`: the library index, laid out like BoardUI's /components. One section per job in a chat interface
@@ -73,6 +75,54 @@ function PromptsPreview() {
   );
 }
 
+/** The lead in the middle, four agents around it, still frames: the card stays cheap. */
+function AgentTeamPreview() {
+  const ring = [
+    { color: 'bleu', x: -92, y: -18 },
+    { color: 'orange', variant: 'chien', x: 92, y: -18 },
+    { color: 'rose', variant: 'fleur', x: -58, y: 44 },
+    { color: 'violet', variant: 'chat', x: 58, y: 44 },
+  ] as const;
+  return (
+    <div className="relative size-[230px]">
+      {ring.map((a, i) => (
+        <span key={i} className="absolute top-1/2 left-1/2" style={{ transform: `translate(calc(-50% + ${a.x}px), calc(-50% + ${a.y}px))` }}>
+          <Bloub size={38} color={a.color} variant={'variant' in a ? a.variant : undefined} frozenAt={POSES.idle} paper="panel" />
+        </span>
+      ))}
+      <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+        <Bloub size={76} color="ambre" frozenAt={POSES.idle} paper="panel" />
+      </span>
+    </div>
+  );
+}
+
+/** A sheet half written: outline ticked down to the section in progress. */
+function ArtifactPreview() {
+  return (
+    <div className="flex w-[248px] overflow-hidden rounded-xl border border-border-button-default bg-background-primary-default shadow-xs">
+      <div className="flex w-16 flex-col gap-1.5 border-e border-separator-border p-2.5">
+        {[1, 1, 1, 0].map((done, i) => (
+          <span key={i} className="flex items-center gap-1">
+            <span className={cn('size-1.5 shrink-0 rounded-full', done ? 'bg-foreground-icon-quaternary' : 'animate-pulse bg-text-primary')} />
+            <span className="h-1 flex-1 rounded-full bg-background-tertiary-default" />
+          </span>
+        ))}
+      </div>
+      <div className="flex flex-1 flex-col gap-1.5 p-3">
+        <span className="text-caption-1-medium text-text-primary">Q3 retention brief</span>
+        <span className="h-1.5 w-full rounded-full bg-background-tertiary-default" />
+        <span className="h-1.5 w-[88%] rounded-full bg-background-tertiary-default" />
+        <span className="h-1.5 w-[62%] rounded-full bg-background-tertiary-default" />
+        <span className="mt-1 flex items-center gap-1">
+          <span className="h-1.5 w-[40%] rounded-full bg-background-tertiary-default" />
+          <span className="h-2.5 w-0.5 animate-pulse rounded-full bg-text-primary" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
 /** A browser window with the template's name in it. */
 function TemplatePreview({ name }: { name: string }) {
   return (
@@ -121,6 +171,12 @@ export function ComponentsPage() {
           <ThinkingOrb state="solving" size={32} theme={theme} />
         </div>
       ),
+    },
+    {
+      name: 'Agent Team',
+      text: 'A lead routes each request to the agent whose skill matches.',
+      to: paths.agentTeam(),
+      preview: <AgentTeamPreview />,
     },
     {
       name: 'Agent Limits Card',
@@ -172,6 +228,12 @@ export function ComponentsPage() {
     { id: 'input', title: 'Input', text: 'What the user types into and what they pick.', cards: input },
     { id: 'agent-status', title: 'Agent status', text: 'What the agent is doing, and how much it has left.', cards: status },
     { id: 'navigation', title: 'Navigation', text: 'Finding your way around a long thread.', cards: navigation },
+    {
+      id: 'artifacts',
+      title: 'Artifacts',
+      text: 'What the agent writes for you to keep.',
+      cards: [{ name: 'Live Artifact', text: 'A document streamed onto a sheet, with outline, source and download.', to: paths.liveArtifact(), preview: <ArtifactPreview /> }],
+    },
     { id: 'responses', title: 'Responses', text: 'How the answer arrives, by collection.', cards: responses },
     {
       id: 'templates',

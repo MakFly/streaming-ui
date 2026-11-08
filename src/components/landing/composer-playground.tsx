@@ -66,8 +66,12 @@ export function ComposerPlayground({ ref, bare, className }: { ref?: Ref<{ resta
   const thinking = chat.busy && last?.role === 'assistant' && last.parts.length === 0;
 
   return (
-    <div ref={root} className={cn('bg-background-primary-default p-4 sm:p-8', !bare && 'rounded-3xl border border-separator-border', className)}>
-      <div className="relative flex h-[420px] flex-col rounded-3xl bg-background-secondary-default p-3">
+    // Bare: no surface of its own either. The stage's surface (sui-flat) is the same colour as the chat panel, so the
+    // panel reads as the card itself, like the scripted scenes; a lighter fill here framed it as a card in a card.
+    // Bare, it also fills the card edge to edge (no padding, full height), like the chat demos beside it: the gallery
+    // row is as tall as its tallest card, and a padded fixed-height panel left the composer floating mid-card.
+    <div ref={root} className={cn(bare ? 'flex flex-col' : 'rounded-3xl border border-separator-border bg-background-primary-default p-4 sm:p-8', className)}>
+      <div className={cn('relative flex flex-col rounded-3xl bg-background-secondary-default p-3', bare ? 'min-h-[420px] flex-1' : 'h-[420px]')}>
         {!bare && (
         <button
           type="button"

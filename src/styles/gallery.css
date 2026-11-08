@@ -14,6 +14,11 @@
  * (.lib-*, the stage's direct child) sits on the site's own surface, so a navy Blocks or an olive Tool cards tile
  * doesn't clash with the neutral ones. `[class]` lifts it over the scopes' own `.dark .lib-x` rules, which load later. */
 .sui-stage > [class*="lib-"][class] { --background: var(--color-background-secondary-default); background: var(--background); }
+/* `sui-flat`: a frame the demo fills (gallery tiles, demo page, landing tabs). It takes the panel's colour and the panel
+ * drops its hairline, so a tile reads as one surface whatever the panel's height: a short demo used to leave the
+ * darker frame showing round a ringed box, a tall one hid it, and side by side the tiles looked different. */
+.sui-flat { background: var(--color-background-secondary-default); }
+.sui-flat .sui-stage > [class*="lib-"][class] { box-shadow: none; }
 
 html, body { height: 100%; }
 body { background-color: var(--color-background-full); color: var(--color-text-primary); font-family: var(--font-sans); }

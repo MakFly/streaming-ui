@@ -96,7 +96,7 @@ function Showcase() {
           );
         })}
       </div>
-      <div className="overflow-hidden rounded-[22px] border border-border-component-detail-container bg-background-full" role="tabpanel">
+      <div className="overflow-hidden sui-flat rounded-[22px] border border-border-component-detail-container" role="tabpanel">
         {/* key: switching tab mounts a fresh stage */}
         <DemoStage key={active.slug} demo={active} frame={false} className="min-h-[540px] sm:min-h-[580px]" />
       </div>

@@ -76,18 +76,24 @@ export function createCore() {
 
   /* ---------------------------------------------------------- AgentThinking */
   const DOTS_SEED = [0.55, 0.3, 0.15, 0.85, 0.55, 0.3, 1, 0.85, 0.55];
-  function dotScalar(v, col, row) {
-    const m = 2;
-    if (v === 'wave') return ((col + row) / (2 * m)) * (3 / 4);
-    const c = m / 2; return (Math.atan2(row - c, col - c) / (2 * Math.PI) + 1) % 1;
-  }
-  function dotOpacities(v, phase) {
+  // Wave: a diagonal front, top-left → bottom-right; the scalar is compressed so the wrap reads as re-entry.
+  function waveOpacities(phase) {
     return Array.from({ length: 9 }, (_, i) => {
-      const s = dotScalar(v, i % 3, Math.floor(i / 3));
+      const s = (((i % 3) + Math.floor(i / 3)) / 4) * (3 / 4);
       const behind = (phase - s + 1) % 1;
       const lit = Math.max(0, 1 - behind / 0.3) ** 1.5;
       return 0.12 + 0.88 * lit;
     });
+  }
+  /* Spin: a head stepping clockwise round the eight outer dots with a three-dot tail, the centre a still hub. Stepped
+   * dot by dot rather than by angle: the centre has no angle (it used to light up every turn, which read as the wave). */
+  const SPIN_RING = [0, 1, 2, 5, 8, 7, 6, 3];
+  const SPIN_TAIL = [1, 0.5, 0.26];
+  function spinOpacities(step) {
+    const o = Array(9).fill(0.12);
+    o[4] = 0.3;
+    SPIN_TAIL.forEach((v, k) => { o[SPIN_RING[(step - k + 8) % 8]] = v; });
+    return o;
   }
   const STAR_PATH = 'M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z';
   const STAR_LAYOUT = [{ x: 50, y: 46, s: 1 }, { x: 18, y: 22, s: 0.55 }, { x: 82, y: 26, s: 0.45 }, { x: 78, y: 76, s: 0.55 }, { x: 22, y: 78, s: 0.4 }];
@@ -102,9 +108,13 @@ export function createCore() {
     if (variant === 'wave' || variant === 'spin') {
       const grid = mk('span', 'grid shrink-0'); grid.setAttribute('aria-hidden', 'true');
       grid.style.gridTemplateColumns = 'repeat(3, 4px)'; grid.style.gap = '2px';
-      const dots = DOTS_SEED.map((o) => { const d = mk('span', 'rounded-[1px] bg-current'); d.style.cssText = `width:4px;height:4px;opacity:${o};transition:opacity 220ms ease`; grid.append(d); return d; });
+      const spin = variant === 'spin';
+      // Spin keeps its fade short: a 220ms fade over 90ms steps smears the head into a shimmer like the wave.
+      const seed = spin ? spinOpacities(0) : DOTS_SEED;
+      const dots = seed.map((o) => { const d = mk('span', 'rounded-[1px] bg-current'); d.style.cssText = `width:4px;height:4px;opacity:${o};transition:opacity ${spin ? 50 : 220}ms ease`; grid.append(d); return d; });
       root.append(grid);
-      if (!REDUCE) { let phase = 0; t.every(80, () => { phase = (phase + 1 / 8) % 1; dotOpacities(variant, phase).forEach((o, i) => { dots[i].style.opacity = o; }); }); }
+      if (!REDUCE && spin) { let step = 0; t.every(90, () => { step = (step + 1) % 8; spinOpacities(step).forEach((o, i) => { dots[i].style.opacity = o; }); }); }
+      else if (!REDUCE) { let phase = 0; t.every(80, () => { phase = (phase + 1 / 8) % 1; waveOpacities(phase).forEach((o, i) => { dots[i].style.opacity = o; }); }); }
     } else if (variant === 'stars') {
       const box = mk('span', 'sui-agent-thinking-stars relative block shrink-0'); box.setAttribute('aria-hidden', 'true');
       box.style.width = '21px'; box.style.height = '21px';
@@ -178,7 +188,8 @@ export function createCore() {
   }
 
   function chatFrame(root, { status = false } = {}) {
-    const frame = mk('div', 'flex h-[500px] w-full max-w-[560px] flex-col gap-3 rounded-2xl border border-border-button-default p-3');
+    // No border of its own: the card it plays in is the frame (a second rounded border inside read as a card in a card).
+    const frame = mk('div', 'flex h-[520px] w-full max-w-[640px] flex-col gap-3 p-3');
     const scroll = mk('div', 'flex-1 overflow-y-auto');
     const thread = mk('div', 'flex flex-col gap-4 px-1 pt-1');
     scroll.append(thread);
@@ -324,8 +335,9 @@ export function createCore() {
   }
 
   /* --------------------------------------------------------- Agent Progress */
-  function agentProgress(t, steps, { stepDuration = 1800, completionDelay = 1000 } = {}) {
-    const card = mk('div', 'relative w-[341px] max-w-full overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default shadow-xs');
+  // dock: full width, for the slot right above the composer (its default place); otherwise a 341px card in the thread.
+  function agentProgress(t, steps, { stepDuration = 1800, completionDelay = 1000, dock = false } = {}) {
+    const card = mk('div', `relative ${dock ? 'w-full shrink-0' : 'w-[341px] max-w-full'} overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default shadow-xs`);
     card.innerHTML = `<span class="pointer-events-none absolute top-[14px] start-[14px] z-20 flex size-4 items-center justify-center"><svg class="shrink-0 -rotate-90" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6.75" fill="none" stroke="var(--color-border-button-default)" stroke-width="2.5"></circle><circle data-progress-ring="true" cx="8" cy="8" r="6.75" fill="none" stroke="var(--color-agent-progress-ring)" stroke-width="2.5" stroke-linecap="round" pathLength="1" stroke-dashoffset="0" style="stroke-dasharray:0 1;transition:stroke-dasharray .5s ${SOFT_EASE}"></circle></svg></span><div class="absolute inset-x-0 top-0 px-2.5 pt-2 pb-2.5"><div class="pt-1"><div class="flex h-5 w-full items-center ps-1"><span class="flex h-4 w-6 shrink-0 items-center overflow-hidden"></span><span class="relative inline-flex min-w-0 overflow-hidden flex-1 text-body-medium text-text-secondary"><span class="sui-ap-label block whitespace-nowrap" style="transition:opacity .25s ease, filter .25s ease, transform .25s ease">${steps.length} steps left</span></span><button type="button" aria-label="Minimize steps" class="size-5 cursor-pointer rounded-sm transition-opacity duration-200 hover:opacity-80"><span class="relative block size-5 shrink-0"><span class="absolute top-px start-px size-[18px] rounded-sm bg-background-quaternary-default"></span><span class="absolute top-[13px] start-1 h-0.5 w-3 rounded-[3px] bg-foreground-icon-secondary"></span></span></button></div><div class="sui-ap-steps mt-[9px] flex flex-col gap-1.5"></div></div></div>`;
     const stepsEl = $('.sui-ap-steps', card), label = $('.sui-ap-label', card), ring = $('[data-progress-ring]', card);
     const rows = steps.map((text, i) => {
@@ -357,7 +369,13 @@ export function createCore() {
       }
       await t.sleep(completionDelay);
     }
-    return { el: card, run };
+    // Folds away (height, then gone), handing the space back to the thread.
+    async function leave() {
+      card.style.transition = `height .4s ${SOFT_EASE}, opacity .3s ease, margin .4s ${SOFT_EASE}`;
+      card.style.height = '0px'; card.style.opacity = '0'; card.style.marginBottom = '-12px';
+      await t.sleep(420); card.remove();
+    }
+    return { el: card, run, leave };
   }
 
   /* ------------------------------------------------------------- demos data */
@@ -389,14 +407,16 @@ export function createCore() {
         await streamText(a, 'Four steps: upgrade dependencies and types, replace forwardRef with the ref prop, adopt Actions for forms, then enable the compiler on a pilot route.', t);
         c.setBusy(false);
       } },
-    { group: 'Agent', title: 'Agent Progress', desc: 'A collapsible progress block for multi-step AI work. It introduces steps with a soft stagger, advances the active task with synchronized circular progress, preserves progress while minimized, and hands the UI back to the agent response once complete.', kind: 'chat',
+    { group: 'Agent', title: 'Agent Progress', desc: 'A collapsible progress block for multi-step AI work, docked right above the composer. It introduces steps with a soft stagger, advances the active task with synchronized circular progress, preserves progress while minimized, and folds away once complete, handing the space back to the agent response.', kind: 'chat',
       async run(root, t) {
         const ch = chatFrame(root);
         ch.thread.append(userMessage('Add dark mode to the project.'));
         await t.sleep(500);
-        const wrap = mk('div', 'flex w-full'); const ap = agentProgress(t, ['Read project files', 'Update light mode tokens', 'Implement dark mode tokens', 'Register the theme toggle', 'Run lint and production build'], { stepDuration: 1600, completionDelay: 900 });
-        wrap.append(ap.el); ch.thread.append(wrap);
+        // Docked right above the composer, not in the thread: the plan stays in view while the thread scrolls.
+        const ap = agentProgress(t, ['Read project files', 'Update light mode tokens', 'Implement dark mode tokens', 'Register the theme toggle', 'Run lint and production build'], { stepDuration: 1600, completionDelay: 900, dock: true });
+        ch.frame.insertBefore(ap.el, ch.composer.el);
         await ap.run();
+        await ap.leave();
         const a = answerBlock(); ch.thread.append(a);
         await streamText(a, 'Dark mode is in: both token sets live in theme.css and the toggle flips the class on the root element.\nLint and the production build pass with no warnings.', t);
       } },
@@ -437,7 +457,7 @@ export function createCore() {
 
   const H = { mk, $, $$, esc, REDUCE, frame, tick, rnd };
   // Reference material for the Prompt dialog: every helper a demo's run() can reach.
-  const refs = { mk, $, $$, esc, rnd, frame, tick, timers, ic, mark, blurIn, unitInit, unitReveal, collapse, dotScalar, dotOpacities, agentThinking, composerLoader, composer, userMessage, answerBlock, streamText, chatFrame, sceneFrame, connector, logRow, bridge, workingRow, chip, swapText, taskList, searchRow, sourcesRow, webSearch, agentProgress, thinkScene };
-  const consts = { REDUCE: 'window.matchMedia("(prefers-reduced-motion: reduce)").matches', SOFT_EASE: JSON.stringify(SOFT_EASE), LINE_EASE: JSON.stringify(LINE_EASE), REVEAL_MASK: JSON.stringify(REVEAL_MASK), DOTS_SEED: JSON.stringify(DOTS_SEED), STAR_PATH: JSON.stringify(STAR_PATH), STAR_LAYOUT: JSON.stringify(STAR_LAYOUT), INF_PATH: JSON.stringify(INF_PATH), HERO: JSON.stringify(HERO) };
+  const refs = { mk, $, $$, esc, rnd, frame, tick, timers, ic, mark, blurIn, unitInit, unitReveal, collapse, waveOpacities, spinOpacities, agentThinking, composerLoader, composer, userMessage, answerBlock, streamText, chatFrame, sceneFrame, connector, logRow, bridge, workingRow, chip, swapText, taskList, searchRow, sourcesRow, webSearch, agentProgress, thinkScene };
+  const consts = { REDUCE: 'window.matchMedia("(prefers-reduced-motion: reduce)").matches', SOFT_EASE: JSON.stringify(SOFT_EASE), LINE_EASE: JSON.stringify(LINE_EASE), REVEAL_MASK: JSON.stringify(REVEAL_MASK), DOTS_SEED: JSON.stringify(DOTS_SEED), SPIN_RING: JSON.stringify(SPIN_RING), SPIN_TAIL: JSON.stringify(SPIN_TAIL), STAR_PATH: JSON.stringify(STAR_PATH), STAR_LAYOUT: JSON.stringify(STAR_LAYOUT), INF_PATH: JSON.stringify(INF_PATH), HERO: JSON.stringify(HERO) };
   return { demos, H, refs, consts, timers };
 }

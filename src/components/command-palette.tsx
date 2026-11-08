@@ -17,6 +17,8 @@ const PAGES = [
   { label: 'Thread Navigator', to: paths.threadNavigator(), icon: 'git-branch-line' },
   { label: 'Markdown', to: paths.markdown(), icon: 'file-text-line' },
   { label: 'Agent Feed', to: paths.agentFeed(), icon: 'team-line' },
+  { label: 'Agent Team', to: paths.agentTeam(), icon: 'exchange-line' },
+  { label: 'Live Artifact', to: paths.liveArtifact(), icon: 'download-2-line' },
   { label: 'Bloub', to: paths.bloub(), icon: 'user-smile-line' },
   { label: 'Templates', to: paths.templates(), icon: 'robot-2-line' },
   { label: 'Composers', to: paths.composers(), icon: 'quill-pen-line' },
