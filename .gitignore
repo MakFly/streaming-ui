@@ -7,3 +7,6 @@ dist
 .env.shuttle
 .shuttle/
 .make/
+
+# Playwright MCP screenshots and session files
+.playwright-mcp/
