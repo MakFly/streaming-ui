@@ -3,7 +3,7 @@ import { Ellipsis, Globe, Menu, PanelLeft, Search, Share, Sparkles, SquarePen, X
 import { cn } from '@/lib/utils';
 import { copyOf, defineCopy, useCopy } from './kit/i18n';
 import { useChatEngine, type ChatScriptApi } from './kit/engine';
-import { AssistantMessage, Avatar, ChatSurface, Canvas, Composer, HeaderButton, IconButton, Drawer, ModelPicker, SideRail, Suggestions, Surface, HeaderTools, UserMessage, Welcome, textOf } from './kit/parts';
+import { AssistantMessage, Avatar, ChatSurface, Canvas, Composer, HeaderButton, IconButton, Drawer, ModelPicker, SideRail, Suggestions, Surface, HeaderTools, UserMessage, Welcome, textOf, PendingReply } from './kit/parts';
 
 /* Assistant — a general-purpose chat app laid out as an agent chat: a history rail and the chat
  * as rounded cards on the canvas. The thread keeps answers bubble-less, with an action bar,
@@ -312,6 +312,7 @@ export default function AssistantTemplate() {
             ),
           )
         )}
+        {chat.busy && last?.role === 'user' && <PendingReply label={t.thinking} />}
         {last?.role === 'assistant' && last.done && !chat.busy && <Suggestions items={t.followUps} onPick={chat.send} />}
       </ChatSurface>
     </Canvas>

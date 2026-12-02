@@ -1,8 +1,21 @@
+import { groupOfLibrary } from '@/lib/response-groups';
+
 /** Every URL the app builds, in one place (see src/router.tsx for the route tree). */
 export const paths = {
   home: () => '/',
   gallery: (library?: string) => (library ? `/responses/library/${library}` : '/responses'),
-  galleryPrompt: (slug: string, library?: string) => `${library ? `/responses/library/${library}` : '/responses'}/prompt/${slug}`,
+  /** A group of collections (src/lib/response-groups.ts): its collections as tabs. */
+  responseGroup: (group: string) => `/responses/${group}`,
+  /** One response playing in the player, on its group's page (Text Motion, in no group: on its collection's). */
+  response: (slug: string, library: string) => {
+    const group = groupOfLibrary(library);
+    return group ? `/responses/${group.slug}/${slug}` : `/responses/library/${library}/${slug}`;
+  },
+  responsePrompt: (slug: string, library: string) => `${paths.response(slug, library)}/prompt`,
+  /** One response playing live on its own, no site chrome. */
+  responsePreview: (slug: string) => `/preview/response/${slug}`,
+  /** The Prompt dialog over the player's first page (links from the landing and the Prompts page). */
+  galleryPrompt: (slug: string) => `/responses/prompt/${slug}`,
   demo: (slug: string) => `/demo/${slug}`,
   demoPrompt: (slug: string) => `/demo/${slug}/prompt`,
   templates: () => '/templates',
@@ -10,8 +23,6 @@ export const paths = {
   templatePrompt: (slug: string) => `/templates/${slug}/prompt`,
   /** Component library index (BoardUI-style sidebar layout), and its single-component pages. */
   components: (section?: string) => (section ? `/components#${section}` : '/components'),
-  /** Every response collection as a card, each opening its filtered gallery. */
-  collections: () => '/collections',
   /** How the rebuild prompts work and where each one lives. */
   prompts: () => '/prompts',
   /** The context-window and plan-limits card, named as in BoardUI. */
@@ -28,6 +39,8 @@ export const paths = {
   bloub: () => '/components/bloub',
   /** The streaming Markdown renderer, with tables. */
   markdown: () => '/components/markdown',
+  /** Odometer-style numbers that roll digit by digit, under the Motions section. */
+  numberTicker: () => '/motions/number-ticker',
   /** The five interchangeable composers, each in a live thread; `#<variant>` jumps to one. */
   composers: (variant?: string) => (variant ? `/components/composers#${variant}` : '/components/composers'),
   /** Thinking-orb loaders: the nine states and a playground. */
@@ -44,4 +57,3 @@ export const paths = {
   composerPreview: (variant: string) => `/preview/composer/${variant}`,
 };
 
-export type GalleryView = 'grid' | 'list';

@@ -1,0 +1,37 @@
+/* Response live preview (/preview/response/:slug): the Stream, Blocks and Dots responses, adapted to the preview app's thread.
+ * The preview renders a response in a chat app of its own (src/routes/response-preview.tsx); the stage sits in a
+ * `preview-thread` wrapper. A response that is itself a chat becomes that thread: it fills the height, drops its card
+ * and title bar, its composer lands at the bottom. Every selector starts with `.preview-thread` (the gallery keeps the
+ * response as built) and every declaration is `!important`: these files load in a lower cascade layer than the
+ * utilities the responses are drawn with (w-[460px], h-[520px], p-8, items-start). */
+
+/* Every Stream, Blocks and Dots panel centres its content in a tall box (min-h-[320px] to min-h-[460px], py-10), so a
+ * one-line status sat a hundred pixels down and every growing reply slid up as it streamed. In the thread the reply
+ * starts at the top and grows downwards, like the latest turn of a conversation. The Dots family panels are columns,
+ * so there the main axis is the one that centres. */
+.preview-thread .sui-stage > .lib-stream,
+.preview-thread .sui-stage > .lib-blocks,
+.preview-thread .sui-stage > .lib-dots:not(.flex-col) { align-items: flex-start !important; padding-top: 0.5rem !important; }
+.preview-thread .sui-stage > .lib-dots.flex-col { justify-content: flex-start !important; padding-top: 0.5rem !important; }
+
+/* Responses that are a conversation (a user bubble on the right, replies on the left) become the thread itself: their
+ * column takes the thread's width, so the user's bubble meets the app's right edge instead of floating mid-column.
+ * Stream Message also drops its fixed 380px viewport and its bottom anchoring: the rows start at the top and the app's
+ * thread scrolls and follows them. Stream Message Bubble is the only Stream column that is max-w-xl with gap-3. Every
+ * Blocks column is widened, since its four bubble threads (Liquid Wave Preview, Dots Typing Indicators, Bubble
+ * Exchange, Bubble Show More & Actions) only show their first bubble after a beat; the other Blocks replies simply
+ * use the thread's width. Dots Inline Thinking opens on the user's bubble (self-end), present from the first frame. */
+.preview-thread .lib-stream > [role="log"] { height: auto !important; max-width: none !important; overflow: visible !important; }
+.preview-thread .lib-stream > [role="log"] > div { justify-content: flex-start !important; }
+.preview-thread .lib-stream > .flex-col[class~="max-w-xl"].gap-3,
+.preview-thread .lib-blocks > div,
+.preview-thread .lib-dots > div:has(> .self-end) { max-width: none !important; }
+
+/* Stream Prompt Input is a composer on its own: it becomes the app's composer. The panel fills the thread, the form
+ * leaves its fixed 360px column for the bottom edge at the thread's full width, and its status note ("Prompt sent to
+ * the selected model.") moves above it, so the field ends about 50px above the surface's edge as in the templates. */
+.preview-thread .sui-stage:has(> .lib-stream > div > form) { align-items: stretch !important; padding: 0 !important; }
+.preview-thread .sui-stage:has(> .lib-stream > div > form) > * { height: auto !important; }
+.preview-thread .sui-stage > .lib-stream:has(> div > form) { align-items: stretch !important; padding: 0 !important; }
+.preview-thread .lib-stream > div:has(> form) { height: auto !important; max-width: none !important; }
+.preview-thread .lib-stream > div > form ~ div { order: -1 !important; }

@@ -26,6 +26,9 @@ const LIVE: Record<string, (p: { ref?: Ref<DemoStageHandle>; bare?: boolean; cla
   'agent-composer-loader': (p) => <ComposerPlayground {...p} />,
 };
 
+/** True when the response is a live React component (it brings its own composer). */
+export const isLiveDemo = (slug: string) => slug in LIVE;
+
 export function DemoStage(props: { demo: Demo; ref?: Ref<DemoStageHandle>; className?: string; frame?: boolean }) {
   const Live = LIVE[props.demo.slug];
   if (!Live) return <ScriptStage {...props} />;

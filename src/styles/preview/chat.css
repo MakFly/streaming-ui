@@ -1,0 +1,56 @@
+/* Response live preview (/preview/response/:slug): the Chat, Assist and Kit responses, adapted to the preview app's thread.
+ * The preview renders a response in a chat app of its own (src/routes/response-preview.tsx); the stage sits in a
+ * `preview-thread` wrapper. A response that is itself a chat becomes that thread: it fills the height, drops its card
+ * and title bar, its composer lands at the bottom. Every selector starts with `.preview-thread` (the gallery keeps the
+ * response as built) and every declaration is `!important`: these files load in a lower cascade layer than the
+ * utilities the responses are drawn with (w-[460px], h-[520px], p-8, items-start). */
+
+/* Every Chat panel (buStage: lib-chat chat-stripes, min-h-[420px], p-6, items-center justify-center) drops its striped
+ * slab, radius and padding and reads top-down from the top left of the thread, like the app's own replies. Keyed on
+ * chat-stripes, so the Tool Chips diff popover (also lib-chat, appended to the body) is left alone. */
+.preview-thread .sui-stage > .lib-chat.chat-stripes { min-height: 0 !important; padding: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; align-items: flex-start !important; justify-content: flex-start !important; }
+/* The reply card (buCard: chat-card p-4) around Streaming Text, Thinking State, Tool Chips, Shimmer and Loading State is
+ * the assistant message itself, so it loses its card and padding and reads as a plain reply. Stream Text keeps its
+ * card: a "Rewrite" result with its own header, a message-level card. */
+.preview-thread .lib-chat.chat-stripes > .chat-card.p-4:not(:has(.chat-orig)) { padding: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+/* The text replies span the thread column; Shimmer (.chat-t) and Loading State (.chat-el) keep their width, so their
+ * elapsed timers stay beside the label instead of flying to the far edge. */
+.preview-thread .lib-chat.chat-stripes > .chat-card.p-4:not(:has(.chat-orig, .chat-t, .chat-el)) { max-width: none !important; }
+
+/* Chat Composer (a whole chat panel: tab bar, feed .chat-conv, field), Prompt Bar (a composer alone, .chat-sweep) and
+ * Assist Chat Input (data-slot chat-input) bring their own composer: the stage stretches to the thread height so that
+ * composer sits at the bottom, like the app's. */
+.preview-thread .sui-stage:has(> .lib-chat .chat-conv, > .lib-chat .chat-sweep, > .lib-chat > .max-w-80, > .lib-assist [data-slot="chat-input"]) { align-items: stretch !important; padding: 0 !important; }
+.preview-thread .sui-stage:has(> .lib-chat .chat-conv, > .lib-chat .chat-sweep, > .lib-chat > .max-w-80, > .lib-assist [data-slot="chat-input"]) > * { height: auto !important; }
+.preview-thread .sui-stage > .lib-chat.chat-stripes:has(.chat-conv, .chat-sweep) { align-items: stretch !important; }
+/* Chat Composer becomes the thread: its fixed 288px card fills the height, loses its card, and its tab bar goes (a second
+ * header under the app's). The feed is already flex-1, the field already mt-auto. */
+.preview-thread .lib-chat.chat-stripes > .chat-card:has(> .chat-conv) { height: auto !important; max-width: none !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+.preview-thread .lib-chat.chat-stripes > .chat-card > :first-child:has(.chat-tabs) { display: none !important; }
+/* Prompt Bar: its column (min-h-[340px], justify-end, pb-4) fills the height and the column width, so the composer lands
+ * at the bottom as wide as the app's. The composer keeps its own border: a composer is drawn that way. */
+.preview-thread .lib-chat.chat-stripes > :has(.chat-sweep) { max-width: none !important; padding-bottom: 0 !important; }
+/* Approval Card: the questions carry a "Something else" field, which the preview counts as the response's own composer
+ * (the app's is then not drawn). The card docks at the bottom of the thread, where an agent asks its human-in-the-loop
+ * questions in place of the composer, as wide as the composer. Its card stays: a message-level approval card. */
+.preview-thread .sui-stage > .lib-chat.chat-stripes:has(> .max-w-80) { align-items: flex-end !important; }
+.preview-thread .lib-chat.chat-stripes > .max-w-80 { max-width: none !important; }
+
+/* Every Assist panel (lib-assist, min-h-[460px], px-6 py-8, a centred max-w-xl thread) drops its hairline, radius and
+ * padding; its thread starts at the top and spans the column, like the app's. Reasoning & Tool, Worked, Plan Markers. */
+.preview-thread .sui-stage > .lib-assist { min-height: 0 !important; padding: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; align-items: flex-start !important; justify-content: flex-start !important; }
+.preview-thread .sui-stage > .lib-assist > .max-w-xl,
+.preview-thread .sui-stage > .lib-assist > .max-w-3xl { max-width: none !important; }
+/* Chat Input: the column fills the height, its messages read from the top and the chat input sits at the bottom
+ * (the feed was justify-end above a 150px floor). */
+.preview-thread .sui-stage > .lib-assist:has([data-slot="chat-input"]) { align-items: stretch !important; }
+.preview-thread .lib-assist > :has(> [data-slot="chat-input"]) > :first-child { flex: 1 1 auto !important; justify-content: flex-start !important; }
+/* Chat Side Panel: the chat column was centred against the 300px workspace pane; it starts at the top. The pane keeps
+ * its border: it is the workspace beside the reply (a file view), not a frame around the chat. */
+.preview-thread .lib-assist > .grid > .justify-center:first-child { justify-content: flex-start !important; }
+
+/* Every Kit panel (lib-kit, min-h-[380px], justify-center, a centred max-w-md or max-w-lg column) starts at the top and
+ * spans the column. Spinner, Code Block, Snippet, Status. The code block, snippet and status table keep their border:
+ * message-level cards. */
+.preview-thread .sui-stage > .lib-kit { min-height: 0 !important; padding: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; justify-content: flex-start !important; }
+.preview-thread .sui-stage > .lib-kit > .mx-auto { max-width: none !important; }

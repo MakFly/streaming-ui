@@ -52,7 +52,7 @@ WebSockets add a stateful connection you then have to scale and load-balance.`,
     welcomeTitle: 'Which model answers best?',
     welcomeSubtitle: 'Send one prompt to several models and compare speed, cost and quality.',
     suggestions: ['Explain CRDTs in two sentences', 'Write a regex for ISO dates', 'Name a CLI for streaming logs'],
-    votesSaved: '{t.votesSaved}',
+    votesSaved: 'Votes are saved to your leaderboard',
   },
   fr: {
     answers: {

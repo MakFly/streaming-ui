@@ -3,7 +3,7 @@ import { Activity, Ban, Check, CircleAlert, Copy, GitCommitHorizontal, Pencil, S
 import { cn } from '@/lib/utils';
 import { copyOf, defineCopy, intlLocale, useCopy } from './kit/i18n';
 import { useChatEngine, type ChatScriptApi, type Message, type Part } from './kit/engine';
-import { AssistantMessage, Badge, Canvas, ChatSurface, Composer, Surface, HeaderTools, UserMessage, textOf } from './kit/parts';
+import { AssistantMessage, Badge, Canvas, ChatSurface, Composer, Surface, HeaderTools, UserMessage, textOf, PendingReply } from './kit/parts';
 
 /* Agent Approvals — an on-call agent that reads metrics freely but stops before anything that changes
  * production (tool approvals in the thread, an agent-activity run console beside it). The script really waits:
@@ -394,6 +394,7 @@ export default function AgentApprovalsTemplate() {
             <AssistantMessage key={m.id} message={m} onReply={chat.startReply} isLast={i === chat.messages.length - 1} renderCustom={renderCustom} toolIcon={(n) => (n === t.ran ? <TerminalSquare /> : <Activity />)} />
           ),
         )}
+        {chat.busy && chat.messages.at(-1)?.role === 'user' && <PendingReply />}
       </ChatSurface>
 
       <Surface className="hidden h-full w-[300px] shrink-0 gap-5 p-4 xl:flex">

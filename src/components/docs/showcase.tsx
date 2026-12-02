@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-/* BoardUI's /components grid, shared by the library index pages (/components, /collections): titled sections of
+/* BoardUI's /components grid, shared by the library index page (/components): titled sections of
  * showcase cards, each a live (but inert) preview on top, name and one line below, the whole card a link. */
 
 /** `meta`: a short count beside the name ("11 variants"), so a card says how much is behind it. */
@@ -22,7 +22,7 @@ export function ShowcaseCard({ name, text, to, preview, meta }: ShowcaseCardProp
         </div>
         <p className="line-clamp-2 text-headline-regular text-pretty text-text-secondary">{text}</p>
       </div>
-      <Link to={to} aria-label={`View ${name}`} className="absolute inset-0 z-50 rounded-[25px] outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-inset">
+      <Link to={to} aria-label={`View ${name}`} className="absolute inset-0 z-50 rounded-[25px] outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-border-focus-ring">
         <span className="sr-only">View {name}</span>
       </Link>
     </article>

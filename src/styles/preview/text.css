@@ -1,0 +1,70 @@
+/* Response live preview (/preview/response/:slug): the Text, Glow, Animated, Transitions and Text Motion responses, adapted to the preview app's thread.
+ * The preview renders a response in a chat app of its own (src/routes/response-preview.tsx); the stage sits in a
+ * `preview-thread` wrapper. A response that is itself a chat becomes that thread: it fills the height, drops its card
+ * and title bar, its composer lands at the bottom. Every selector starts with `.preview-thread` (the gallery keeps the
+ * response as built) and every declaration is `!important`: these files load in a lower cascade layer than the
+ * utilities the responses are drawn with (w-[460px], h-[520px], p-8, items-start). */
+
+/* Every panel of the family centres its content in a fixed minimum height (min-h-[320px] to min-h-[460px]). In the
+ * thread that put the first line far below the header, and as a reply streamed the centred block grew both ways, so
+ * the user's message drifted up mid-run. The panels start at the top instead, like the latest turn of a conversation.
+ * The minimum height stays: without a frame it is only blank room below, and it keeps late blocks from moving others.
+ * Flex direction decides the axis: Text, Glow, Text Motion (motion-kit) and Text Shimmer Wave are columns, Animated and
+ * Text Effect are rows. AI Instructions keeps its bottom alignment: its popover opens upward from its composer and
+ * needs the room above it (see the report on that response). */
+.preview-thread .sui-stage > .lib-text,
+.preview-thread .sui-stage > .lib-glow:not([class~="justify-end"]),
+.preview-thread .sui-stage > .lib-motion.flex-col { justify-content: flex-start !important; }
+.preview-thread .sui-stage > .lib-animate,
+.preview-thread .sui-stage > .lib-motion:not(.flex-col) { align-items: flex-start !important; }
+
+/* Text and Animated draw chat turns (a user bubble, then the reply) in a 400 to 460px column centred in the panel: in
+ * the thread that read as a narrow second conversation. The column takes the thread's width and the panel drops its
+ * side padding, so the user's bubble meets the thread's right edge like the app's own turns. */
+.preview-thread .sui-stage > .lib-text,
+.preview-thread .sui-stage > .lib-animate { padding-inline: 0 !important; }
+.preview-thread .sui-stage > .lib-text > div,
+.preview-thread .sui-stage > .lib-animate > div { max-width: none !important; }
+
+/* Transitions: six responses (Text States Swap, Number Pop-in, Skeleton Loader and Reveal, Shimmer Text, Texts Reveal,
+ * Banner Stacking) put a whole chat turn in a 440px white card with a material shadow (.tdm-chat): a second chat slab
+ * inside the thread. The card dissolves into the thread (no fill, shadow, radius or width cap) and the panel starts
+ * top left with no padding. Its 300px minimum height stays, so Banner Stacking's pinned stack does not move as the
+ * reply streams above it. The other four (Thinking States, Agent Reasoning Stream, Streaming Text, Matrix Dot Loader)
+ * centred a status line or a small card in the panel: they start top left too, like a reply. The reasoning card is a
+ * message-level block (a reasoning viewport) and keeps its own frame; so do the contact cards and the banners. */
+.preview-thread .sui-stage > .lib-transitions { align-items: flex-start !important; justify-content: flex-start !important; padding: 0 !important; }
+.preview-thread .sui-stage > .lib-transitions > .tdm-chat { max-width: none !important; padding: 0 !important; background: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* Glow Typewriter: the prompt types inside an iMessage shell, a dark rounded card holding a whole conversation (bubbles,
+ * timestamp, Delivered). It is a chat, so it becomes the thread: the shell loses its fill, frame and width cap, its
+ * "iMessage" title goes, and the bubbles meet the thread's edges. The timestamp and Delivered stay, they belong to the
+ * messages. */
+.preview-thread .sui-stage > .lib-glow:has(> .bg-neutral-900) { padding-inline: 0 !important; }
+.preview-thread .sui-stage > .lib-glow > .bg-neutral-900 { max-width: none !important; padding: 0 !important; background: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
+.preview-thread .sui-stage > .lib-glow > .bg-neutral-900 > div { padding: 0 !important; }
+.preview-thread .sui-stage > .lib-glow > .bg-neutral-900 > div > :first-child { display: none !important; }
+
+/* Glow Terminal Animation: the terminal window rose from the bottom edge of a violet gradient backdrop that filled the
+ * panel, a coloured slab across the thread. The backdrop goes; the window, a tool output, keeps its dark card, starts at
+ * the top of the thread and gets its bottom corners back since it no longer sits on an edge. */
+.preview-thread .sui-stage > .lib-glow > [class~="bg-gradient-to-br"] { display: none !important; }
+.preview-thread .sui-stage > .lib-glow:has(> .dark) { justify-content: flex-start !important; }
+.preview-thread .sui-stage > .lib-glow > .dark > div { padding: 0 !important; }
+.preview-thread .sui-stage > .lib-glow > .dark > div > .rounded-t-xl { border-radius: 0.75rem !important; }
+
+/* Glow Text GIF: the GIF-filled "Thinking" status sat on a white (black in dark) card, a slab of another colour. The
+ * clipped GIF shows on any background, so the card drops its fill and padding and the status reads as a status line. */
+.preview-thread .sui-stage > .lib-glow > div > .bg-white { padding: 0 !important; background: transparent !important; }
+
+/* Glow Halo Search and Prompt Composer draw a field of their own (an input, a textarea), so the app renders no composer
+ * and theirs has to sit at the bottom of the thread. Same stretch as styles/preview/agent.css: the panel fills the
+ * thread, its column fills the panel at the thread's width, and the field (the column's first child) moves to the end
+ * with an auto margin. Halo Search's answer, the second child, then reads above the field, as in a chat. The panel's
+ * 8px bottom padding plus the column's own 4px put the field 12px above the edge, like the template previews. The field
+ * and its textarea exist from the first frame, so the rule never switches off mid-run. */
+.preview-thread .sui-stage:has(> .lib-glow :is(input, textarea)) { align-items: stretch !important; padding: 0 !important; }
+.preview-thread .sui-stage:has(> .lib-glow :is(input, textarea)) > * { height: auto !important; }
+.preview-thread .sui-stage > .lib-glow:has(:is(input, textarea)) { padding-inline: 0 !important; padding-bottom: 8px !important; }
+.preview-thread .sui-stage > .lib-glow:has(:is(input, textarea)) > div { flex: 1 !important; max-width: none !important; }
+.preview-thread .sui-stage > .lib-glow:has(:is(input, textarea)) > div > :first-child { order: 1 !important; margin-top: auto !important; }

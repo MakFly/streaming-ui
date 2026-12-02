@@ -8,11 +8,13 @@ import { demos, libraries } from '@/engine/registry';
 import { templates } from '@/templates/registry';
 import { useTheme } from '@/providers/theme-provider';
 import { paths } from '@/lib/paths';
+import { RESPONSE_GROUPS } from '@/lib/response-groups';
 
 const PAGES = [
   { label: 'Home', to: paths.home(), icon: 'compass-3-line' },
   { label: 'Components', to: paths.components(), icon: 'layout-grid-line' },
   { label: 'Responses', to: paths.gallery(), icon: 'sparkling-line' },
+  ...RESPONSE_GROUPS.map((g) => ({ label: g.name, to: paths.responseGroup(g.slug), icon: g.icon })),
   { label: 'Agent Limits Card', to: paths.agentLimits(), icon: 'pie-chart-line' },
   { label: 'Thread Navigator', to: paths.threadNavigator(), icon: 'git-branch-line' },
   { label: 'Markdown', to: paths.markdown(), icon: 'file-text-line' },
@@ -25,7 +27,6 @@ const PAGES = [
   { label: 'Orbs', to: paths.orbs(), icon: 'loader-4-line' },
   { label: 'Model picker', to: paths.modelPicker(), icon: 'cpu-line' },
   { label: 'Playground', to: paths.playground(), icon: 'magic-line' },
-  { label: 'Collections', to: paths.collections(), icon: 'stack-line' },
   { label: 'Prompts', to: paths.prompts(), icon: 'markdown-line' },
 ];
 /** The "search in Responses" fallback always shows, ranked last so Enter opens the best match. */
@@ -145,10 +146,10 @@ export default function CommandPalette({ open, onOpenChange }: { open: boolean; 
                 node: (
                   <CommandGroup heading="Responses">
                     {demos.map((d, i) => (
-                      <CommandItem key={d.slug} {...RESPONSES[i]} onSelect={() => go(paths.demo(d.slug))}>
+                      <CommandItem key={d.slug} {...RESPONSES[i]} onSelect={() => go(paths.response(d.slug, d.library.slug))}>
                         <span className="w-6 shrink-0 font-mono text-caption-1-regular text-text-tertiary">{String(d.index).padStart(2, '0')}</span>
                         <span className="truncate">{d.title}</span>
-                        <CommandShortcut>{d.group}</CommandShortcut>
+                        <CommandShortcut>{d.library.name}</CommandShortcut>
                       </CommandItem>
                     ))}
                   </CommandGroup>

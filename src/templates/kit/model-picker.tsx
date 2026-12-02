@@ -22,7 +22,6 @@ const COPY = defineCopy({
     fast: 'Fast',
     reset: 'Reset',
     resetEffort: 'Reset effort',
-    fastNote: 'Same model, faster output · billed at a higher rate',
     faster: 'Faster',
     smarter: 'Smarter',
     models: 'Models',
@@ -43,7 +42,6 @@ const COPY = defineCopy({
     fast: 'Rapide',
     reset: 'Réinitialiser',
     resetEffort: "Réinitialiser l'effort",
-    fastNote: 'Même modèle, sortie plus rapide · facturé à un tarif plus élevé',
     faster: 'Plus rapide',
     smarter: 'Plus intelligent',
     models: 'Modèles',
@@ -283,7 +281,6 @@ function EffortBadge({ effort, onEffort, canFast, fast, onFast }: { effort: numb
                 </Tip>
               )}
             </div>
-            {on && <p className="animate-in fade-in-0 slide-in-from-top-1 ps-2 pt-1.5 text-caption-1-regular text-text-tertiary duration-200">{t.fastNote}</p>}
             <div className="flex flex-col gap-1">
               <div className="flex items-center justify-between px-2 pt-2 pb-[3px] text-body-2-medium text-text-secondary">
                 <span>{t.faster}</span>
@@ -304,7 +301,7 @@ function ModelRow({ provider, model, on, showProvider, effort, onEffort, fast, o
   const canFast = hasFastMode(provider.id, model);
   return (
     <div className={cn('relative flex h-9 w-full shrink-0 items-center rounded-2lg px-2 transition-colors', on ? 'bg-dropdown-item-hover-background' : 'hover:bg-dropdown-item-hover-background')}>
-      <button type="button" role="radio" aria-checked={on} aria-label={`${provider.name} ${model}`} onClick={onPick} className="absolute inset-0 cursor-pointer rounded-2lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-inset" />
+      <button type="button" role="radio" aria-checked={on} aria-label={`${provider.name} ${model}`} onClick={onPick} className="absolute inset-0 cursor-pointer rounded-2lg outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-border-focus-ring" />
       <span className="pointer-events-none relative flex min-w-0 flex-1 items-center gap-3">
         <span className="flex min-w-0 flex-1 items-center gap-1.5">
           <img alt="" aria-hidden="true" width={16} height={16} src={logo(provider.file)} className={cn('size-4 shrink-0', isMonoLogo(provider.file) && 'dark:invert')} />

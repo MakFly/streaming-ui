@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { copyOf, defineCopy, useCopy } from './kit/i18n';
 import { useChatEngine, type ChatScriptApi, type Message, type Part } from './kit/engine';
 import { CodeBlock, type DiffMark } from './kit/markdown';
-import { AssistantMessage, Badge, Canvas, ChatSurface, Composer, Frame, FrameHeader, FramePanel, Surface, HeaderTools, UserMessage, paneIn, textOf } from './kit/parts';
+import { AssistantMessage, Badge, Canvas, ChatSurface, Composer, Frame, FrameHeader, FramePanel, Surface, HeaderTools, UserMessage, paneIn, textOf, PendingReply } from './kit/parts';
 
 /* Coding Agent — the agent plans, searches, reads and edits files, then runs the tests. The chat card shows
  * an Agent Progress plan and Trace lines; the workbench card follows along with the live diff
@@ -463,6 +463,7 @@ export default function CodingAgentTemplate() {
             <AssistantMessage key={m.id} message={m} onReply={chat.startReply} isLast={i === chat.messages.length - 1} renderCustom={renderCustom} toolIcon={toolIcon} textClassName="text-body-2-regular leading-6" />
           ),
         )}
+        {chat.busy && chat.messages.at(-1)?.role === 'user' && <PendingReply label={t.planning} />}
       </ChatSurface>
       <div className={cn('min-w-0 flex-1', pane === 'chat' ? 'hidden lg:block' : cn('flex flex-col', paneIn.lgEnd))}>
         {pane === 'changes' && (

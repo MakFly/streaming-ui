@@ -12,7 +12,7 @@ lives here rather than in the interface. Check each project's license before red
 | Assist | simple-ai | simple-ai.dev |
 | Tool cards | Tool UI | tool-ui.com |
 | Text | Spell UI | spell.sh |
-| Motion | Motion-Primitives | motion-primitives.com |
+| Text Motion | Motion-Primitives | motion-primitives.com |
 | Kit | Kibo UI | Hayden Bleasel, kibo-ui.com |
 | Glow | Cult UI | cult-ui.com |
 | Research | ReUI | reui.io |

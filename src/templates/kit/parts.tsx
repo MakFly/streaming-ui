@@ -300,27 +300,51 @@ export const paneIn = {
   lgEnd: 'max-lg:animate-in max-lg:fade-in-0 max-lg:slide-in-from-right-6 max-lg:duration-300',
 };
 
-/** Keeps a scroll container pinned to the bottom while content streams in, unless the reader scrolled up. */
+/** Goes to the end: a jump for a line of growth, a glide for a block (the action row and suggestions that land
+ * together when a reply ends), so the thread never leaps a hundred pixels in one frame. */
+function followEnd(el: HTMLElement) {
+  const gap = el.scrollHeight - el.clientHeight - el.scrollTop;
+  if (gap <= 1) return;
+  const glide = gap > 40 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (glide) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  else el.scrollTop = el.scrollHeight;
+}
+
+/** Keeps a scroll container pinned to the bottom while content streams in, unless the reader scrolled up.
+ * It follows the content's size, not only `dep`, so growth that lands without a message change (a reply turning
+ * done, a view switching) is followed too. A `null` dep turns the following off (the caller owns the scroll). */
 export function useThreadScroll<T extends HTMLElement>(dep: unknown) {
   const ref = useRef<T>(null);
   const pinned = useRef(true);
+  const follows = useRef(dep !== null);
+  follows.current = dep !== null;
   const [scrolled, setScrolled] = useState(false);
   const [atBottom, setAtBottom] = useState(true);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    let lastTop = el.scrollTop;
     const onScroll = () => {
       const bottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-      pinned.current = bottom;
+      // Only a move up lets go of the end: a glide down to it passes through "not at the bottom" on the way.
+      if (bottom) pinned.current = true;
+      else if (el.scrollTop < lastTop) pinned.current = false;
+      lastTop = el.scrollTop;
       setAtBottom(bottom);
       setScrolled(el.scrollTop > 4);
     };
     el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
+    const content = el.firstElementChild;
+    const resize = new ResizeObserver(() => follows.current && pinned.current && followEnd(el));
+    if (content) resize.observe(content);
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      resize.disconnect();
+    };
   }, []);
   useEffect(() => {
     const el = ref.current;
-    if (el && pinned.current) el.scrollTop = el.scrollHeight;
+    if (el && follows.current && pinned.current) followEnd(el);
   }, [dep]);
   const toBottom = useCallback(() => {
     const el = ref.current;
@@ -568,19 +592,20 @@ export function ActionBar({ message, isLast, onRegenerate, onReply, extra }: { m
 }
 
 /** Reasoning: Agent Thinking while it runs, with each step on the agent-log trail;
- *  then a ghost disclosure "Thought for Ns", folded. */
-export function Reasoning({ part }: { part: Extract<Part, { kind: 'thinking' }> }) {
+ *  then a ghost disclosure "Thought for Ns", folded. It folds once `settled` (by default, when it is done), in the
+ *  same render: AssistantMessage waits for the next part, so the steps leave as that part lands and the thread
+ *  moves once instead of dropping, then rising. */
+export function Reasoning({ part, settled = part.done }: { part: Extract<Part, { kind: 'thinking' }>; settled?: boolean }) {
   const t = useCopy(KIT_COPY);
-  const [open, setOpen] = useState(true);
-  useEffect(() => {
-    if (part.done) setOpen(false);
-  }, [part.done]);
+  // null until the reader toggles it; until then the fold follows `settled`.
+  const [picked, setOpen] = useState<boolean | null>(null);
+  const open = picked ?? !settled;
   return (
     <div className="flex flex-col">
       {part.done ? (
         <button
           type="button"
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => setOpen(!open)}
           aria-expanded={open}
           className="flex w-fit origin-left items-center gap-2 py-1 text-body-2-medium text-text-secondary transition-[color,scale] hover:text-text-primary active:scale-[0.98]"
         >
@@ -600,6 +625,17 @@ export function Reasoning({ part }: { part: Extract<Part, { kind: 'thinking' }> 
           ))}
         </AgentLog>
       )}
+    </div>
+  );
+}
+
+/** The assistant's row between a send and its first chunk. No message exists yet (`busy` and the last message is
+ *  the user's), so a template renders this in the same render as the sent message; the reply's own thinking row
+ *  then takes its place at the same height, and the thread moves once instead of twice. */
+export function PendingReply({ label, className }: { label?: ReactNode; className?: string }) {
+  return (
+    <div className={cn('flex min-w-0 flex-col', className)}>
+      <ThinkingIndicator label={label} small className="py-1" />
     </div>
   );
 }
@@ -683,7 +719,9 @@ export function AssistantMessage({
   return (
     <div data-message-id={message.id} className={cn('group/message flex min-w-0 flex-col gap-3 rounded-lg', className)}>
       {message.parts.map((p) => {
-        if (p.kind === 'thinking') return <Reasoning key={p.id} part={p} />;
+        // Folds when the reply ends, with its action row: folding as the text starts drops the thread when the first
+        // line is shorter than the steps it replaces.
+        if (p.kind === 'thinking') return <Reasoning key={p.id} part={p} settled={p.done && message.done} />;
         if (p.kind === 'tool') return <TraceRow key={p.id} part={p} icon={toolIcon?.(p.name)} />;
         if (p.kind === 'text') return <Markdown key={p.id} text={p.text.slice(0, p.shown)} streaming={!p.done} decorate={decorate} className={textClassName} />;
         return <div key={p.id}>{renderCustom?.(p)}</div>;

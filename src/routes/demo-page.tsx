@@ -25,7 +25,7 @@ function Neighbour({ demo, dir }: { demo?: Demo; dir: 'prev' | 'next' }) {
         {next && <Icon name="arrow-right-s-line" className="size-4" />}
       </span>
       <span className="max-w-full truncate text-body-medium text-text-primary">{demo.title}</span>
-      <span className="text-caption-1-regular text-text-tertiary">{demo.group}</span>
+      <span className="text-caption-1-regular text-text-tertiary">{demo.library.name}</span>
     </Link>
   );
 }
@@ -40,7 +40,7 @@ export function DemoPage() {
   useEffect(() => {
     if (!demo) return;
     applyHead({
-      title: `${demo.title} · ${demo.group} · Streaming UI`,
+      title: `${demo.title} · ${demo.library.name} · Streaming UI`,
       description: demo.desc,
       path: paths.demo(demo.slug),
       robots: isPromptPath(pathname) ? 'noindex, follow' : 'index, follow',
@@ -52,7 +52,7 @@ export function DemoPage() {
 
   return (
     <PageShell width="narrow">
-      <SiteHeader crumbs={[{ label: demo.group, to: paths.gallery(demo.library.slug) }, { label: demo.title }]} />
+      <SiteHeader crumbs={[{ label: demo.library.name, to: paths.gallery(demo.library.slug) }, { label: demo.title }]} />
       <section className="mt-8 flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <DemoMeta demo={demo} titleAs="h1" />

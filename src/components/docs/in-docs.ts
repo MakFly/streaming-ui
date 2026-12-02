@@ -30,7 +30,7 @@ export interface SubnavLink {
   on: boolean;
 }
 
-/** Links a page nests under its own sidebar entry (the gallery's collections under Responses). */
+/** Links a page nests under its own sidebar entry (the templates under Templates). */
 export interface Subnav {
   /** The sidebar entry they hang under, by label. */
   item: string;
