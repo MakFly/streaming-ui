@@ -14,6 +14,8 @@ type Item = { label: string; to: string; icon: string; newSince?: ReleaseDay; ac
 const NEW_FOR_DAYS = 7;
 const isNew = ({ newSince }: Item) => newSince === 'pending' || (newSince !== undefined && Date.now() - Date.parse(newSince) < NEW_FOR_DAYS * 86_400_000);
 
+const isTextMotion = (p: string) => p.startsWith(paths.gallery('motion')) || p.startsWith(paths.demo('motion-'));
+
 /** The sidebar tree, BoardUI's grouping: getting started, the components themselves, then the libraries to browse. */
 export const DOCS_NAV: { label: string; items: Item[] }[] = [
   {
@@ -40,11 +42,19 @@ export const DOCS_NAV: { label: string; items: Item[] }[] = [
     ],
   },
   {
+    label: 'Motions',
+    items: [
+      { label: 'Number Ticker', to: paths.numberTicker(), icon: 'line-chart-line', newSince: 'pending', active: (p) => p.startsWith(paths.numberTicker()) },
+      // The Motion collection, renamed: it keeps its gallery URL and its /demo/motion-* pages.
+      { label: 'Text Motion', to: paths.gallery('motion'), icon: 'text', active: isTextMotion },
+    ],
+  },
+  {
     label: 'Browse',
     items: [
-      { label: 'Responses', to: paths.gallery(), icon: 'sparkling-line', active: (p) => p.startsWith('/responses') || p.startsWith('/demo/') },
+      // One entry: the page itself switches between groups and responses (gallery-page.tsx).
+      { label: 'Responses', to: paths.gallery(), icon: 'sparkling-line', active: (p) => (p.startsWith('/responses') || p.startsWith('/demo/')) && !isTextMotion(p) },
       { label: 'Templates', to: paths.templates(), icon: 'robot-2-line', active: (p) => p.startsWith('/templates') },
-      { label: 'Collections', to: paths.collections(), icon: 'stack-line', active: (p) => p.startsWith('/collections') },
       { label: 'Prompts', to: paths.prompts(), icon: 'markdown-line', active: (p) => p.startsWith('/prompts') },
     ],
   },
@@ -65,7 +75,7 @@ function TreeLine({ last, className = 'start-[12.5px]' }: { last: boolean; class
 
 const linkCls = (on: boolean) =>
   cn(
-    'relative flex items-center gap-2 rounded-md py-1.5 pe-2.5 text-body-medium outline-none transition-colors duration-150 ease focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-inset',
+    'relative flex items-center gap-2 rounded-md py-1.5 pe-2.5 text-body-medium outline-none transition-colors duration-150 ease focus-visible:inset-ring-2 focus-visible:inset-ring-border-focus-ring',
     on ? 'bg-background-secondary-hover text-text-primary' : 'text-text-secondary hover:bg-background-secondary-hover hover:text-text-primary',
   );
 
@@ -121,7 +131,7 @@ function Group({ label, items, pathname, hash, subnavs, onNavigate }: { label: s
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 pt-2 pb-1 text-caption-1-semibold tracking-wide text-text-tertiary uppercase outline-none transition-colors duration-150 ease hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-inset"
+        className="flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 pt-2 pb-1 text-caption-1-semibold tracking-wide text-text-tertiary uppercase outline-none transition-colors duration-150 ease hover:bg-background-secondary-hover focus-visible:inset-ring-2 focus-visible:inset-ring-border-focus-ring"
       >
         <span className="-translate-y-px">{label}</span>
         <Icon name="arrow-down-s-line" className={cn('size-4 -translate-y-px transition-transform duration-300 ease-in-out', !open && '-rotate-90')} />

@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { copyOf, defineCopy, useCopy } from './kit/i18n';
 import { useChatEngine, type ChatScriptApi, type Part } from './kit/engine';
 import { Cite, Markdown } from './kit/markdown';
-import { ActionBar, Badge, Canvas, ChatSurface, Composer, Frame, FrameFooter, FrameHeader, FramePanel, HeaderButton, Reasoning, Suggestions, HeaderTools, UserMessage, Welcome, replyRefOf, textOf } from './kit/parts';
+import { ActionBar, Badge, Canvas, ChatSurface, Composer, Frame, FrameFooter, FrameHeader, FramePanel, HeaderButton, Reasoning, Suggestions, HeaderTools, UserMessage, Welcome, replyRefOf, textOf, PendingReply } from './kit/parts';
 
 /* Deep Research — the agent splits the question, then runs four browser agents in parallel (the usual
  * deep-research layout). Each lane shows its live page, progress and finds; then a
@@ -252,8 +252,8 @@ export default function DeepResearchTemplate() {
     const text = m.parts.find((p): p is Extract<Part, { kind: 'text' }> => p.kind === 'text');
     return (
       <div data-message-id={m.id} className="group/message flex flex-col gap-5 rounded-lg">
-        {m.parts.map((p) => {
-          if (p.kind === 'thinking') return <Reasoning key={p.id} part={p} />;
+        {m.parts.map((p, i) => {
+          if (p.kind === 'thinking') return <Reasoning key={p.id} part={p} settled={p.done && (i < m.parts.length - 1 || m.done)} />;
           if (p.kind === 'custom' && p.type === 'lanes') return <Lanes key={p.id} lanes={p.data.lanes as Lane[]} />;
           if (p.kind === 'custom' && p.type === 'stats') return <Stats key={p.id} sources={Number(p.data.sources)} pages={Number(p.data.pages)} />;
           return null;
@@ -362,6 +362,7 @@ export default function DeepResearchTemplate() {
             <Fragment key={m.id}>{m.role === 'user' ? <UserMessage replyTo={m.replyTo} onEdit={() => chat.setDraft(textOf(m))}>{textOf(m)}</UserMessage> : report(m, i === chat.messages.length - 1)}</Fragment>
           ))
         )}
+        {chat.busy && chat.messages.at(-1)?.role === 'user' && <PendingReply label={t.planTitle} />}
       </ChatSurface>
     </Canvas>
   );

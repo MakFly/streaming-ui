@@ -13,6 +13,12 @@
 @import "./scrollbars.css";
 @import "./highlight.css";
 @import "./gallery.css";
+@import "./preview/agent.css";
+@import "./preview/research.css";
+@import "./preview/chat.css";
+@import "./preview/stream.css";
+@import "./preview/text.css";
+@import "./preview/lead.css";
 @import "./landing.css";
 @import "./templates.css";
 @import "./orbs.css";

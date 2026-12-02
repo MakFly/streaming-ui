@@ -25,7 +25,8 @@ function Breadcrumb({ extra }: { extra: Crumb[] }) {
   const item = group?.items.find((i) => i.active?.(pathname, ''));
   const trail: Crumb[] = [{ label: 'Streaming UI', to: paths.home() }];
   if (group?.label === 'Components') trail.push({ label: 'Components', to: paths.components() });
-  if (item && item.to !== paths.components()) trail.push({ label: item.label, to: item.to });
+  // Skipped when the page's first crumb repeats it (Text Motion's entry is the collection itself).
+  if (item && item.to !== paths.components() && extra[0]?.label !== item.label) trail.push({ label: item.label, to: item.to });
   trail.push(...extra);
   const link =
     '-mx-1 flex items-center gap-1.5 rounded-md px-1 py-0.5 text-caption-1-medium whitespace-nowrap text-text-tertiary outline-none transition-colors duration-150 ease hover:bg-background-primary-hover hover:text-text-secondary focus-visible:ring-2 focus-visible:ring-border-focus-ring';
@@ -66,12 +67,12 @@ export function DocsLayout() {
   const [drawer, setDrawer] = useState(false);
   const [crumbs, setCrumbs] = useState<Crumb[]>([]);
   const [subnav, setSubnav] = useState<Subnav | null>(null);
-  const [browse, setBrowse] = useState<Awaited<ReturnType<typeof loadBrowse>>['BROWSE_SUBNAV'] | null>(null);
+  const [browse, setBrowse] = useState<Awaited<ReturnType<typeof loadBrowse>> | null>(null);
   useEffect(() => {
-    void loadBrowse().then((m) => setBrowse(m.BROWSE_SUBNAV));
+    void loadBrowse().then(setBrowse);
   }, []);
   // Every entry with sub-links: the page's own wins for its entry, the defaults mark the link matching the URL.
-  const subnavs: Subnav[] = Object.entries(browse ?? {}).map(([item, links]) =>
+  const subnavs: Subnav[] = Object.entries(browse?.BROWSE_SUBNAV ?? {}).map(([item, links]) =>
     subnav?.item === item ? subnav : { item, links: links.map((l) => ({ ...l, on: l.to === pathname })) },
   );
   if (subnav && !subnavs.includes(subnav)) subnavs.push(subnav);

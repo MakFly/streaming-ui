@@ -1,0 +1,19 @@
+/* Lead-owned preview rules. Response live preview (/preview/response/:slug): Assistant Chat Widget (agent-assistant-chat-widget). In the gallery
+ * the widget opens over a mock app page; in the preview the app around it is the preview itself, so only the widget
+ * shows: the page mock goes, its frame turns invisible and narrows to the widget (360px panel, 16px insets), which
+ * centres the panel and its launcher in the thread. `!important` as in the other preview files (lower cascade layer). */
+.preview-thread .sui-stage > .xch-site { width: 392px !important; background: transparent !important; border: 0 !important; overflow: visible !important; }
+.preview-thread .sui-stage > .xch-site > div[aria-hidden="true"]:first-child { display: none !important; }
+
+/* The tool-result cards of the Agent collection (the Activity Panel family, aop-card, and the X clone cards: Agent
+ * Status, RAG Pipeline, Release Pipeline Card, Parallel Research Run, Deploy Status, Logs Explorer, File Upload Card,
+ * Stepper Run, Agent Approval Card, Merge Conflicts). In the gallery each floats as a widget on a drop shadow; in the
+ * preview it is the agent's reply in the thread: left-aligned like a message, at a reply's width (the cards lay out
+ * with container queries, so they take the width), on a hairline instead of the floating shadow. This file loads after
+ * the family files and wins over their "left as built" choice for these cards. */
+.preview-thread .sui-stage:has(> :is(.aop-card, .xas, .xrg, .xrp, .xpr, .xds, .xlg, .xup, .xst, .xap, .xmc)) { justify-content: flex-start !important; padding: 0 !important; }
+.preview-thread .sui-stage > :is(.aop-card, .xas, .xrg, .xrp, .xpr, .xds, .xlg, .xup, .xst, .xap, .xmc) {
+  width: min(100%, 640px) !important;
+  max-width: none !important;
+  box-shadow: 0 0 0 1px var(--color-border-component-detail-container) !important;
+}

@@ -17,7 +17,7 @@ import linearLogo from './kit/logos/linear.svg';
 import slackLogo from './kit/logos/slack.svg';
 import postgresLogo from './kit/logos/postgresql.svg';
 import notionLogo from './kit/logos/notion.svg';
-import { AssistantMessage, Badge, Canvas, ChatSurface, Composer, Frame, FrameHeader, FramePanel, HeaderButton, IconButton, ModelPicker, Suggestions, HeaderTools, UserMessage, Welcome, textOf } from './kit/parts';
+import { AssistantMessage, Badge, Canvas, ChatSurface, Composer, Frame, FrameHeader, FramePanel, HeaderButton, IconButton, ModelPicker, Suggestions, HeaderTools, UserMessage, Welcome, textOf, PendingReply } from './kit/parts';
 
 /* Agent Builder — a normal agent chat, with everything about the agent in a settings dialog: identity,
  * instructions, MCP servers (per-tool switches and Ask / Auto approval), skills, built-in tools, knowledge
@@ -1044,6 +1044,7 @@ export default function AgentBuilderTemplate() {
             ),
           )
         )}
+        {chat.busy && lastMsg?.role === 'user' && <PendingReply label={L.thinking} />}
       </ChatSurface>
 
       {/* Settings: ~60% of the window on desktop with a side menu; full screen with tabs on phones. */}

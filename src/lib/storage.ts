@@ -16,4 +16,4 @@ export const storage = {
   },
 };
 
-export const STORAGE_KEYS = { theme: 'sui-theme', palette: 'sui-palette', view: 'sr-view' } as const;
+export const STORAGE_KEYS = { theme: 'sui-theme', palette: 'sui-palette' } as const;

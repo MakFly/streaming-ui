@@ -1,0 +1,78 @@
+/* Response live preview (/preview/response/:slug): the Research responses, adapted to the preview app's thread.
+ * The preview renders a response in a chat app of its own (src/routes/response-preview.tsx); the stage sits in a
+ * `preview-thread` wrapper. A response that is itself a chat becomes that thread: it fills the height, drops its card
+ * and title bar, its composer lands at the bottom. Every selector starts with `.preview-thread` (the gallery keeps the
+ * response as built) and every declaration is `!important`: these files load in a lower cascade layer than the
+ * utilities the responses are drawn with (w-[460px], h-[520px], p-8, items-start). */
+
+/* Every Research panel centres its content in a min-height box (min-h-[440px] and up), so a short response (Grouped
+ * Run, One Portrait, Attachments in a Thread, the trace logs) started far down an empty thread. In the preview it
+ * starts at the top, like the latest turn of a conversation. The min height stays: the overlays some responses open
+ * (Breadcrumbs to Stack Trace, Review Comments in a Sheet) cover that box. The chats below stretch instead. */
+.preview-thread .sui-stage > .lib-research { align-items: flex-start !important; }
+
+/* The Research chats, stretched to the thread's height: the rui-card shells (a .rui-vp viewport, or a welcome body
+ * that turns into one: Prompt Starter Welcome, Scoped Sources, Structured Answer, whose viewport only lands mid-run),
+ * Chat Skeleton to Live Thread (one padded body), Framed Answer Receipts (a bare viewport over a composer), Connected
+ * Apps Set the Scope (a framed composer) and Corner Chat Popup (a 600px page mock). Keyed on structure present from
+ * the first frame, so no rule switches on mid-run. */
+.preview-thread .sui-stage:has(> .lib-research > div > .rui-card .rui-vp, > .lib-research > div > .rui-card > .relative.flex-1, > .lib-research > div > .rui-card > .flex-col.gap-4.p-4:only-child, > .lib-research > div > .rui-vp, > .lib-research > div > .rui-frame textarea, > .lib-research > div > [class~="h-[600px]"]) { align-items: stretch !important; padding: 0 !important; }
+.preview-thread .sui-stage:has(> .lib-research > div > .rui-card .rui-vp, > .lib-research > div > .rui-card > .relative.flex-1, > .lib-research > div > .rui-card > .flex-col.gap-4.p-4:only-child, > .lib-research > div > .rui-vp, > .lib-research > div > .rui-frame textarea, > .lib-research > div > [class~="h-[600px]"]) > * { height: auto !important; }
+.preview-thread .lib-research:has(> div > .rui-card .rui-vp, > div > .rui-card > .relative.flex-1, > div > .rui-card > .flex-col.gap-4.p-4:only-child, > div > .rui-vp, > div > .rui-frame textarea, > div > [class~="h-[600px]"]) { align-items: stretch !important; padding: 0 !important; }
+.preview-thread .lib-research > div:has(> .rui-card .rui-vp, > .rui-card > .relative.flex-1, > .rui-card > .flex-col.gap-4.p-4:only-child, > .rui-vp, > .rui-frame textarea) { height: 100% !important; }
+
+/* The chat shells: the card fills the column and stops reading as a card, its fixed-height viewport (set inline by
+ * the demo) grows with it, and the conversation starts at the top of that viewport instead of sinking to its bottom
+ * (vpBox stacks its turns with justify-end). A shell drawn inside a page mock (Corner Chat Popup) is nested deeper and
+ * keeps its own layout. */
+.preview-thread .lib-research > div > .rui-card:is(:has(.rui-vp), :has(> .relative.flex-1), :has(> .flex-col.gap-4.p-4:only-child)) { height: 100% !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+.preview-thread .lib-research > div > .rui-card .rui-vp,
+.preview-thread .lib-research > div > .rui-vp { flex: 1 !important; height: auto !important; }
+.preview-thread .lib-research > div > .rui-card .rui-vp > div,
+.preview-thread .lib-research > div > .rui-vp > div { justify-content: flex-start !important; }
+
+/* Their title bars go: the app header carries the title. Most have a bordered bar first; Prompt Starter Welcome
+ * ("Research Chat" and a model menu) and Scoped Sources, Structured Answer ("New chat") have a borderless one above
+ * their welcome body. */
+.preview-thread .lib-research > div > .rui-card:is(:has(.rui-vp), :has(> .grid.divide-y)) > .border-b:first-child,
+.preview-thread .lib-research > div > .rui-card:has(> .relative.flex-1:not(.rui-scroller)) > :first-child { display: none !important; }
+
+/* Voice Turn to Approval Plan and Docs Assistant Shows Its Reading draw a composer with no field in it (a picture of
+ * one), so the app keeps its own composer: theirs goes, one composer stays. Real composers (a textarea) are kept. */
+.preview-thread .lib-research > div > .rui-card:has(.rui-vp) > .rounded-xl.border:last-child:not(:has(textarea)) { display: none !important; }
+
+/* Docked Assistant with Insert keeps its page pane and the panel's "Webhook section" bar while both show: that is the
+ * page it is docked to. Below 640px the page pane hides and the bar would be a second chat header, so it goes. */
+@container (width < 640px) {
+  .preview-thread .lib-research > div > .rui-card > .flex-col > .border-b:first-child { display: none !important; }
+}
+
+/* Chat Skeleton to Live Thread: a narrow card holding a whole chat (turns, then a reply field). It widens to the
+ * other shells' column and its field (skeleton, then input) sits at the bottom. */
+.preview-thread .lib-research > div:has(> .rui-card > .flex-col.gap-4.p-4:only-child) { max-width: 42rem !important; }
+.preview-thread .lib-research > div > .rui-card > .flex-col.gap-4.p-4:only-child { flex: 1 !important; }
+.preview-thread .lib-research > div > .rui-card > .flex-col.gap-4.p-4:only-child > :last-child { margin-top: auto !important; }
+
+/* Framed Answer Receipts draws its thread on a drifting dot field spanning the whole panel: in the preview the thread
+ * is the app's surface, so the pattern goes. The receipts keep their frames (one per reply). */
+.preview-thread .lib-research.rui-dotfield { background-image: none !important; animation: none !important; }
+
+/* Connected Apps Set the Scope opens on a welcome (hero, framed composer, mode buttons) and the reply lands below the
+ * composer. In the preview the composer moves to the bottom of the thread and the reply reads above it; the welcome
+ * stays centred in the room above the composer until it hides. */
+.preview-thread .lib-research > div > .rui-frame:has(textarea) { order: 1 !important; margin-top: auto !important; }
+.preview-thread .lib-research > div:has(> .rui-frame textarea) > :first-child { margin-top: auto !important; }
+
+/* Two-Model Comparison: a card holding a whole compare tool (title bar, prompt strip, two panes, composer) with no
+ * viewport, so it grows with its panes (stacked on a phone) instead of being clipped to the thread: min-height, not
+ * height. The card fills the thread and drops its frame, the "Compare Models" bar goes, the prompt strip loses its
+ * muted band and the composer sits at the bottom. */
+.preview-thread .sui-stage:has(> .lib-research > div > .rui-card > .grid.divide-y) { padding: 0 !important; }
+.preview-thread .lib-research:has(> div > .rui-card > .grid.divide-y) { min-height: 100% !important; align-items: stretch !important; padding: 0 !important; }
+.preview-thread .lib-research > div > .rui-card:has(> .grid.divide-y) { flex: 1 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+.preview-thread .lib-research > div > .rui-card:has(> .grid.divide-y) > .bg-muted\/40 { background: transparent !important; }
+.preview-thread .lib-research > div > .rui-card:has(> .grid.divide-y) > :last-child { margin-top: auto !important; }
+
+/* Corner Chat Popup is a page with a chat popup: the page context stays, but the page fills the thread so the popup's
+ * composer lands at the bottom (it is the only composer: the popup has a textarea). */
+.preview-thread .lib-research > div > [class~="h-[600px]"] { height: 100% !important; }

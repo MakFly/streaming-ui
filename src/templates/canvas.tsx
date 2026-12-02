@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { copyOf, defineCopy, useCopy } from './kit/i18n';
 import { useChatEngine, type ChatScriptApi, type Message, type Part } from './kit/engine';
 import { CopyButton, Markdown } from './kit/markdown';
-import { AssistantMessage, Badge, Canvas, ChatSurface, Composer, Frame, FrameFooter, FrameHeader, IconButton, Surface, HeaderTools, UserMessage, paneIn, textOf } from './kit/parts';
+import { AssistantMessage, Badge, Canvas, ChatSurface, Composer, Frame, FrameFooter, FrameHeader, IconButton, Surface, HeaderTools, UserMessage, paneIn, textOf, PendingReply } from './kit/parts';
 
 /* Canvas — chat on the left, a document artifact on the right (the classic chat +
  * artifact layout). The draft streams into the canvas; every edit asked for in chat, or from the floating
@@ -362,6 +362,7 @@ export default function CanvasTemplate() {
             <AssistantMessage key={m.id} message={m} onReply={chat.startReply} isLast={i === chat.messages.length - 1} renderCustom={renderCustom} textClassName="text-body-2-regular leading-6" />
           ),
         )}
+        {chat.busy && chat.messages.at(-1)?.role === 'user' && <PendingReply label={t.editing} />}
       </ChatSurface>
       <div className={cn('min-w-0 flex-1', open ? cn('flex', paneIn.lgEnd) : 'hidden lg:flex')}>
         <ArtifactPanel docs={docs} busy={chat.busy} onAsk={chat.send} onClose={open ? () => setOpen(false) : undefined} />

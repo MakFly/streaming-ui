@@ -40,7 +40,7 @@
     },
     {
       "path": "src/lib/storage.ts",
-      "content": "// localStorage can throw (private windows, blocked site data): every access goes through here.\nexport const storage = {\n  get(key: string, fallback: string): string {\n    try {\n      return localStorage.getItem(key) ?? fallback;\n    } catch {\n      return fallback;\n    }\n  },\n  set(key: string, value: string) {\n    try {\n      localStorage.setItem(key, value);\n    } catch {\n      /* not persisted */\n    }\n  },\n};\n\nexport const STORAGE_KEYS = { theme: 'sui-theme', palette: 'sui-palette', view: 'sr-view' } as const;\n",
+      "content": "// localStorage can throw (private windows, blocked site data): every access goes through here.\nexport const storage = {\n  get(key: string, fallback: string): string {\n    try {\n      return localStorage.getItem(key) ?? fallback;\n    } catch {\n      return fallback;\n    }\n  },\n  set(key: string, value: string) {\n    try {\n      localStorage.setItem(key, value);\n    } catch {\n      /* not persisted */\n    }\n  },\n};\n\nexport const STORAGE_KEYS = { theme: 'sui-theme', palette: 'sui-palette' } as const;\n",
       "type": "registry:lib",
       "target": "lib/storage.ts"
     }

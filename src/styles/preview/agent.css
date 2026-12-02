@@ -1,0 +1,42 @@
+/* Response live preview (/preview/response/:slug): the Agent and Tool cards responses, adapted to the preview app's thread.
+ * The preview renders a response in a chat app of its own (src/routes/response-preview.tsx); the stage sits in a
+ * `preview-thread` wrapper. A response that is itself a chat becomes that thread: it fills the height, drops its card
+ * and title bar, its composer lands at the bottom. Every selector starts with `.preview-thread` (the gallery keeps the
+ * response as built) and every declaration is `!important`: these files load in a lower cascade layer than the
+ * utilities the responses are drawn with (w-[460px], h-[520px], p-8, items-start). */
+
+.preview-thread .sui-stage:has(> .xch, > .flex-col[class~="h-[360px]"]) { align-items: stretch !important; padding: 0 !important; }
+.preview-thread .sui-stage:has(> .xch, > .flex-col[class~="h-[360px]"]) > * { height: auto !important; }
+/* Agent Thinking (four loaders under a composer, the only 360px-tall chat root; its thinking label leaves once the reply
+ * lands, so the root's own class marks it) and Assistant Chat States: a rounded chat panel. The states one also
+ * drops its "Assistant" title bar, which the app header already carries. */
+.preview-thread .sui-stage > .flex-col[class~="h-[360px]"],
+.preview-thread .sui-stage > .xch { width: 100% !important; max-width: none !important; background: transparent !important; border-radius: 0 !important; border: 0 !important; box-shadow: none !important; }
+.preview-thread .sui-stage > .xch > :first-child { display: none !important; }
+/* Agent Thinking: its feed pins the ask and the reply to the bottom (mt-auto, justify-end), which in a full-height
+ * thread leaves them far down under an empty area. The conversation starts at the top instead, as in the app. */
+.preview-thread .sui-stage > .flex-col[class~="h-[360px]"] > :first-child > .mt-auto { margin-top: 0 !important; justify-content: flex-start !important; }
+
+/* Composer Loader: a live demo (ComposerPlayground), mounted without a sui-stage. The stage's items-start sized its
+ * panel to its content, so the panel widened from about 330px to the column's width as the reply streamed. It now
+ * takes the column's width from the start, and its feed's mt-auto spacer no longer pushes the messages to the bottom. */
+.preview-thread > :not(.sui-stage) { align-items: stretch !important; }
+.preview-thread > :not(.sui-stage) > * > :first-child > .mt-auto:first-child { margin-top: 0 !important; }
+
+/* Assistant Chat Widget: its subject is a support widget on a page, so the page mock stays (border and all). It grows
+ * from its built 560px to the thread's height and the column's width, which puts the launcher and the open panel, its
+ * composer included, in the bottom corner of the thread as on a real site. It never shrinks below the built height, so
+ * the 440px panel above the launcher is not clipped on a short screen (the thread scrolls instead). */
+.preview-thread .sui-stage:has(> .xch-site) { align-items: stretch !important; padding: 0 !important; }
+.preview-thread .sui-stage:has(> .xch-site) > * { height: auto !important; }
+.preview-thread .sui-stage > .xch-site { width: 100% !important; max-width: none !important; min-height: 560px !important; }
+
+/* Tool cards: the panel is a chat column (the user's ask, the tool call line, the tool result card) that the gallery
+ * centres in a 440px tile. In the thread the column starts at the top, like a conversation, and no longer slides up as
+ * the result grows. The result card itself is a message-level card and keeps its frame. */
+.preview-thread .sui-stage > .lib-cards { justify-content: flex-start !important; border-radius: 0 !important; }
+
+/* Left as built on purpose: Agent Progress (its docked progress card is the subject), the Activity Panel family
+ * (aop-card) and the X clone cards (Agent Status, RAG Pipeline, Release Pipeline Card, Parallel Research Run, Deploy
+ * Status, Logs Explorer and the others) are tool results, one card in a reply, not a second chat. Floating Agent Chat
+ * is a CRM page mock touring its chat window's layouts: it keeps its size and frame. */

@@ -1,3 +1,5 @@
+import { RESPONSE_GROUPS } from '../lib/response-groups';
+
 /** Public origin. Social cards and the sitemap point here, not at the dev server. */
 export const SITE = 'https://streaming-ui.pulseview.app';
 
@@ -19,7 +21,7 @@ export const RESPONSES: PageMeta = {
   path: '/responses',
   title: 'Streaming AI responses: 249 live patterns for React · Streaming UI',
   description:
-    '249 live streaming, thinking and agent patterns in 14 collections. Watch each one play, then copy the prompt that rebuilds it.',
+    '249 live streaming, thinking and agent patterns in five groups: agents and tools, research, chat, text effects and loaders. Watch each one play, then copy the prompt that rebuilds it.',
 };
 
 export const TEMPLATES: PageMeta = {
@@ -64,7 +66,7 @@ const LIBRARIES: { slug: string; name: string; topic: string; description: strin
   { slug: 'stream', name: 'Stream', topic: 'streaming replies and reasoning UI', description: 'Streaming replies, reasoning lines, tool results, citations, approvals and loaders.' },
   { slug: 'chat', name: 'Chat', topic: 'AI chat messages and thinking states', description: 'Streaming text, thinking states, tool chips, composers and approval cards.' },
   { slug: 'assist', name: 'Assist', topic: 'reasoning and tool call UI', description: 'Reasoning, tool calls, a worked summary and the chat workspace.' },
-  { slug: 'motion', name: 'Motion', topic: 'animated text effects for AI replies', description: 'Text effects, shimmers, morphs, numbers and glow, each landing as part of a reply.' },
+  { slug: 'motion', name: 'Text Motion', topic: 'animated text effects for AI replies', description: 'Text effects, shimmers, morphs, numbers and glow, each landing as part of a reply.' },
   { slug: 'dots', name: 'Dots', topic: 'dot matrix loaders and typing indicators', description: 'Dot-grid loaders used as thinking and typing indicators inside a reply.' },
   { slug: 'transitions', name: 'Transitions', topic: 'status and skeleton transitions', description: 'Status swaps, reveals, skeletons and shimmer as a reply arrives.' },
   { slug: 'tool-cards', name: 'Tool cards', topic: 'tool call and approval cards', description: 'Approval, plans, terminal, diffs, citations, charts and the other tool results.' },
@@ -80,6 +82,13 @@ export const LIBRARY_PAGES: PageMeta[] = LIBRARIES.map((l) => ({
   path: `/responses/library/${l.slug}`,
   title: `${l.name}: ${l.topic} · Streaming UI`,
   description: l.description,
+}));
+
+/** Group pages (src/lib/response-groups.ts). */
+export const GROUP_PAGES: PageMeta[] = RESPONSE_GROUPS.map((g) => ({
+  path: `/responses/${g.slug}`,
+  title: `${g.name}: ${g.topic} · Streaming UI`,
+  description: g.description,
 }));
 
 /** Routes whose HTML head is written at build time. Demo pages stay client-rendered. */
@@ -132,18 +141,18 @@ export const AGENT_LIMITS: PageMeta = {
     'A context-window and plan-usage card for AI agents: a token bar split by bucket, an expandable breakdown, and 5-hour and weekly limits with reset times. Install it with the shadcn CLI.',
 };
 
+export const NUMBER_TICKER: PageMeta = {
+  path: '/motions/number-ticker',
+  title: 'Number Ticker: odometer-style rolling numbers for React · Streaming UI',
+  description:
+    'Odometer-style numbers: every digit rolls to its new value, forward on a rise and back on a fall, and the number counts in from zero when it scrolls into view. React, no animation library.',
+};
+
 export const BLOUB: PageMeta = {
   path: '/components/bloub',
   title: 'Bloub: animated AI agent avatar in four characters · Streaming UI',
   description:
     'An SVG agent avatar that morphs through 14 states, in four characters (Bloub, Cat, Dog, Flower), 12 colours and 16 resting expressions. Its eyes follow the pointer. React, no animation library.',
-};
-
-export const COLLECTIONS: PageMeta = {
-  path: '/collections',
-  title: 'Collections · Streaming UI',
-  description:
-    '249 streaming, thinking and agent responses in 14 collections, each rendered in its own theme. Open one to browse its responses and copy their prompts.',
 };
 
 export const PROMPTS: PageMeta = {
@@ -153,7 +162,7 @@ export const PROMPTS: PageMeta = {
     'Every response, template and component comes with a Markdown prompt an agent can follow to rebuild it 1:1: install command, source files, theme tokens and exact timings.',
 };
 
-export const STATIC_PAGES: PageMeta[] = [HOME, COMPONENTS_INDEX, AGENT_LIMITS, THREAD_NAVIGATOR, MARKDOWN, AGENT_FEED, AGENT_TEAM, LIVE_ARTIFACT, BLOUB, COLLECTIONS, PROMPTS, RESPONSES, TEMPLATES, COMPOSERS, ORBS, MODEL_PICKER, PLAYGROUND, ...LIBRARY_PAGES];
+export const STATIC_PAGES: PageMeta[] = [HOME, COMPONENTS_INDEX, AGENT_LIMITS, THREAD_NAVIGATOR, MARKDOWN, AGENT_FEED, AGENT_TEAM, LIVE_ARTIFACT, BLOUB, NUMBER_TICKER, PROMPTS, RESPONSES, TEMPLATES, COMPOSERS, ORBS, MODEL_PICKER, PLAYGROUND, ...GROUP_PAGES, ...LIBRARY_PAGES];
 
 export const clip = (text: string, max = 155) => {
   const clean = text.replace(/\s+/g, ' ').trim();

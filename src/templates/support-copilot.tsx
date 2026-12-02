@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { copyOf, defineCopy, useCopy } from './kit/i18n';
 import { useChatEngine, type ChatScriptApi, type Part } from './kit/engine';
 import { CopyButton } from './kit/markdown';
-import { AssistantMessage, Avatar, Badge, Canvas, ChatSurface, Composer, Frame, FrameFooter, FrameHeader, FramePanel, HeaderButton, IconButton, Surface, HeaderTools, UserMessage, paneIn, textOf } from './kit/parts';
+import { AssistantMessage, Avatar, Badge, Canvas, ChatSurface, Composer, Frame, FrameFooter, FrameHeader, FramePanel, HeaderButton, IconButton, Surface, HeaderTools, UserMessage, paneIn, textOf, PendingReply } from './kit/parts';
 
 /* Support Copilot — a help desk in three rounded cards: inbox, the customer thread (message bubbles
  * with bottom-anchored avatars) and the copilot. The copilot reads the ticket, checks billing and the help
@@ -511,6 +511,7 @@ export default function SupportCopilotTemplate() {
             />
           ),
         )}
+        {copilot.busy && copilot.messages.at(-1)?.role === 'user' && <PendingReply label={t.thinking} />}
       </ChatSurface>
     </Canvas>
   );

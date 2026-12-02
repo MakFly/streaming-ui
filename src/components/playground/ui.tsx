@@ -90,7 +90,7 @@ export function Swatches({ colors }: { colors: readonly string[] }) {
   return (
     <span className="flex gap-1" aria-hidden>
       {colors.map((c) => (
-        <span key={c} className="size-5 rounded-md ring-1 ring-black/10 ring-inset" style={{ backgroundColor: c }} />
+        <span key={c} className="size-5 rounded-md inset-ring-1 inset-ring-black/10" style={{ backgroundColor: c }} />
       ))}
     </span>
   );

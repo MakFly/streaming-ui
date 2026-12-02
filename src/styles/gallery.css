@@ -20,6 +20,8 @@
 .sui-flat { background: var(--color-background-secondary-default); }
 .sui-flat .sui-stage > [class*="lib-"][class] { box-shadow: none; }
 
+/* `preview-thread` (the response live preview's thread) has its own files, one per response family: styles/preview/. */
+
 html, body { height: 100%; }
 body { background-color: var(--color-background-full); color: var(--color-text-primary); font-family: var(--font-sans); }
 

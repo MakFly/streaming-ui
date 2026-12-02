@@ -123,6 +123,10 @@ logs: ## Suit les logs du serveur de dev
 typecheck: ## Typecheck (tsc -b)
 	@bun run typecheck
 
+.PHONY: copy-check
+copy-check: ## Échoue si un texte i18n est resté au placeholder « {t.clé} »
+	@bun scripts/check-copy.mjs && printf "$(C_OK)[make] aucun placeholder de texte$(C_RESET)\n"
+
 .PHONY: registry-check
 registry-check: ## Reconstruit le registry shadcn et échoue s'il a changé
 	@before=$$( { git diff HEAD -- $(REGISTRY_PATHS); git ls-files -o --exclude-standard -- $(REGISTRY_PATHS); } | cksum ); \
@@ -142,6 +146,7 @@ deploy-prod: ## Vérifie, déploie sur la VM tools (shuttle) puis teste la prod
 	  exit 1; \
 	fi
 	@$(MAKE) --no-print-directory typecheck
+	@$(MAKE) --no-print-directory copy-check
 	@$(MAKE) --no-print-directory registry-check
 	@# Badges New encore « pending » : datés d'aujourd'hui et commités, pour expirer 7 jours après la mise en prod.
 	@bun scripts/stamp-new.mjs

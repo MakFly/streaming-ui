@@ -137,7 +137,7 @@ In practice: stream from the first token, show what the agent is doing while it 
     jumpToPassage: 'Jump to passage',
     askAnything: 'Ask anything…',
     askFollowUp: 'Ask a follow-up',
-    proSearch: 'Pro search',
+    proSearch: 'Deepsearch',
     newSearch: 'New search',
     discover: 'Discover',
     library: 'Library',
@@ -257,7 +257,7 @@ En pratique : diffusez dès le premier token, montrez ce que fait l’agent pend
     jumpToPassage: 'Aller au passage',
     askAnything: 'Posez n’importe quelle question…',
     askFollowUp: 'Poser une question de suivi',
-    proSearch: 'Recherche Pro',
+    proSearch: 'Deepsearch',
     newSearch: 'Nouvelle recherche',
     discover: 'Découvrir',
     library: 'Bibliothèque',
@@ -375,7 +375,7 @@ function SourceCards({ items, current, onOpen }: { items: Source[]; current: num
             <a
               {...sourceLink(s, i, onOpen)}
               aria-current={current === i || undefined}
-              className={cn('flex h-full flex-col gap-2.5 rounded-[inherit] p-2.5 transition-[background-color,box-shadow] hover:bg-background-primary-hover', current === i && 'bg-background-primary-hover ring-2 ring-accent-500/40 ring-inset')}
+              className={cn('flex h-full flex-col gap-2.5 rounded-[inherit] p-2.5 transition-[background-color,box-shadow] hover:bg-background-primary-hover', current === i && 'bg-background-primary-hover inset-ring-2 inset-ring-accent-500/40')}
             >
               <span className="line-clamp-2 text-body-2-medium leading-5 text-text-primary">{s.title}</span>
               <span className="mt-auto flex items-center gap-1.5 text-caption-1-regular text-text-tertiary">
@@ -420,7 +420,7 @@ const Heading = ({ icon, children }: { icon: React.ReactNode; children: React.Re
 );
 
 /** One query and its answer, with the Answer / Sources tabs under the title. */
-function Turn({ query, replyTo, answer, isLast, first, onPick, onReply, current, onOpen }: { query: string; /** The answer this question replies to: quoted above it. */ replyTo?: ReplyRef; answer?: Message; isLast: boolean; first: boolean; onPick: (q: string) => void; onReply: (ref: ReplyRef) => void; current: number | null; onOpen: OpenSource }) {
+function Turn({ query, replyTo, answer, waiting, isLast, first, onPick, onReply, current, onOpen }: { query: string; /** The answer this question replies to: quoted above it. */ replyTo?: ReplyRef; answer?: Message; /** Sent, no answer chunk yet: its first search row shows now, with the question. */ waiting?: boolean; isLast: boolean; first: boolean; onPick: (q: string) => void; onReply: (ref: ReplyRef) => void; current: number | null; onOpen: OpenSource }) {
   const t = useCopy(COPY);
   const SOURCES = useSources();
   const [tab, setTab] = useState<'answer' | 'sources'>('answer');
@@ -451,12 +451,18 @@ function Turn({ query, replyTo, answer, isLast, first, onPick, onReply, current,
       {tab === 'sources' ? (
         <SourceList items={sources} onOpen={onOpen} />
       ) : (
-        answer && (
+        !answer ? (
+          waiting && (
+            <div className="flex flex-col gap-6 rounded-lg">
+              <SearchTrail items={[{ q: query, status: 'running' }]} />
+            </div>
+          )
+        ) : (
           <div data-message-id={answer.id} className="group/message flex flex-col gap-6 rounded-lg">
-            {answer.parts.map((p) => {
+            {answer.parts.map((p, j) => {
               if (p.kind === 'custom' && p.type === 'steps') return <SearchTrail key={p.id} items={p.data.items as Step[]} />;
               if (p.kind === 'custom' && p.type === 'sources') return (p.data.items as Source[]).length ? <SourceCards key={p.id} items={p.data.items as Source[]} current={current} onOpen={onOpen} /> : null;
-              if (p.kind === 'thinking') return <Reasoning key={p.id} part={p} />;
+              if (p.kind === 'thinking') return <Reasoning key={p.id} part={p} settled={p.done && (j < answer.parts.length - 1 || answer.done)} />;
               if (p.kind === 'text')
                 return (
                   <div key={p.id} className="flex flex-col gap-3">
@@ -893,7 +899,7 @@ export default function ResearchTemplate() {
           chat.messages.map((m, i) =>
             m.role === 'user' ? (
               <Fragment key={m.id}>
-                <Turn query={textOf(m)} replyTo={m.replyTo} onReply={chat.startReply} answer={chat.messages[i + 1]} isLast={i + 1 === chat.messages.length - 1} first={i === 0} onPick={chat.send} current={current} onOpen={browser.openSource} />
+                <Turn query={textOf(m)} replyTo={m.replyTo} onReply={chat.startReply} answer={chat.messages[i + 1]} waiting={chat.busy && i === chat.messages.length - 1} isLast={i + 1 === chat.messages.length - 1} first={i === 0} onPick={chat.send} current={current} onOpen={browser.openSource} />
               </Fragment>
             ) : null,
           )
